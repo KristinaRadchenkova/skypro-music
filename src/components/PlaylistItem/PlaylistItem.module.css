@@ -17,7 +17,8 @@
 .playlist__track {
   display: flex;
   align-items: center;
-  width: 447px;
+  width: 42%;
+  min-width: 0;
   padding-left: 16px;
   position: relative;
 }
@@ -75,6 +76,8 @@
 }
 
 .playlist__title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 16px;
   line-height: 24px;
   color: #ffffff;
@@ -85,7 +88,8 @@
 }
 
 .playlist__author {
-  width: 321px;
+  width: 30%;
+  min-width: 0;
   font-size: 16px;
   line-height: 24px;
   color: #ffffff;
@@ -96,7 +100,8 @@
 }
 
 .playlist__album {
-  width: 245px;
+  width: 22%;
+  min-width: 0;
   font-size: 16px;
   line-height: 24px;
   color: #ffffff;
@@ -107,7 +112,8 @@
 }
 
 .playlist__time {
-  width: 60px;
+  width: 6%;
+  min-width: 0;
   text-align: end;
   font-size: 16px;
   line-height: 24px;

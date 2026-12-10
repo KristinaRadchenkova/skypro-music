@@ -1,7 +1,11 @@
 .centerblock {
   width: auto;
-  flex-grow: 3;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 20px 40px 20px 111px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .centerblock__search {
@@ -61,6 +65,8 @@
 .centerblock__content {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .filter__title {
@@ -109,6 +115,7 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  padding-bottom: 8px;
 }
 
 .playlistTitle__col {
@@ -129,18 +136,24 @@
 }
 
 .col01 {
-  width: 447px;
+  width: 42%;
 }
 
 .col02 {
-  width: 321px;
+  width: 30%;
 }
 
 .col03 {
-  width: 245px;
+  width: 22%;
 }
 
 .col04 {
-  width: 60px;
+  width: 6%;
   text-align: end;
+}
+
+.playlist__empty {
+  padding: 24px 0;
+  color: #696969;
+  font-size: 16px;
 }

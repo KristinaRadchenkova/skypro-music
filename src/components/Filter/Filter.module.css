@@ -42,7 +42,7 @@
 .filter__list {
   color: white;
   display: flex;
-  gap: 20px;
+  gap: 28px;
   height: max-content;
   max-height: 237px;
   overflow-y: auto;
@@ -65,12 +65,10 @@
 
 .filter__list::-webkit-scrollbar-track {
   background-color: rgba(75, 73, 73, 1);
-  border-radius: 2px;
 }
 
 .filter__list::-webkit-scrollbar-thumb {
   background-color: white;
-  border-radius: 2px;
 }
 
 .filter__item {
@@ -81,4 +79,8 @@
 
 .filter__item:hover {
   opacity: 0.7;
+}
+
+.filter__item_active {
+  color: #b672ff;
 }

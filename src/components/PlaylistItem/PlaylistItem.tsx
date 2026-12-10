@@ -1,18 +1,8 @@
-'use client';
-
 import styles from './PlaylistItem.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/store/store';
 import { playTrack, togglePlay } from '@/store/playerSlice';
-
-interface Track {
-  _id: number;
-  name: string;
-  author: string;
-  album: string;
-  duration_in_seconds: number;
-  track_file: string;
-}
+import type { Track } from '@/types';
 
 interface PlaylistItemProps {
   track: Track;
@@ -37,7 +27,7 @@ export default function PlaylistItem({ track }: PlaylistItemProps) {
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
+    const secs = Math.floor(seconds % 60);
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 

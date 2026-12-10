@@ -1,5 +1,3 @@
-'use client';
-
 import styles from './Bar.module.css';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/store/store';
@@ -26,23 +24,19 @@ export default function Bar() {
   } = useSelector((state: RootState) => state.player);
 
   const handleProgressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value);
-    const time = (value / 100) * duration;
+    if (duration === 0) return;
+    const time = (parseFloat(e.target.value) / 100) * duration;
     dispatch(seekTo(time));
     const audio = document.querySelector('audio');
     if (audio) audio.currentTime = time;
   };
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value);
-    dispatch(setVolume(value));
+    dispatch(setVolume(parseFloat(e.target.value)));
   };
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
-
-  if (!currentTrack) {
-    return null;
-  }
+  const hasTrack = currentTrack !== null;
 
   return (
     <div className={styles.bar}>
@@ -56,53 +50,77 @@ export default function Bar() {
             min="0"
             max="100"
             step="0.1"
+            aria-label="Прогресс трека"
+            disabled={!hasTrack}
+            style={{
+              background: `linear-gradient(to right, #b672ff ${progressPercent}%, #2e2e2e ${progressPercent}%)`,
+            }}
           />
         </div>
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
-              <div
+              <button
+                type="button"
                 className={`${styles.player__btnPrev} ${styles.btn}`}
                 onClick={() => dispatch(playPrev())}
+                disabled={!hasTrack}
+                aria-label="Предыдущий трек"
               >
                 <svg className={styles.player__btnPrevSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-prev"></use>
                 </svg>
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
                 className={`${styles.player__btnPlay} ${styles.btn}`}
                 onClick={() => dispatch(togglePlay())}
+                disabled={!hasTrack}
+                aria-label={isPlaying ? 'Пауза' : 'Играть'}
               >
                 <svg className={styles.player__btnPlaySvg}>
                   <use
-                    xlinkHref={`/img/icon/sprite.svg#${isPlaying ? 'icon-pause' : 'icon-play'}`}
+                    xlinkHref={`/img/icon/sprite.svg#${
+                      isPlaying ? 'icon-pause' : 'icon-play'
+                    }`}
                   ></use>
                 </svg>
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
                 className={`${styles.player__btnNext} ${styles.btn}`}
                 onClick={() => dispatch(playNext())}
+                disabled={!hasTrack}
+                aria-label="Следующий трек"
               >
                 <svg className={styles.player__btnNextSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-next"></use>
                 </svg>
-              </div>
-              <div
-                className={`${styles.player__btnRepeat} ${styles.btn} ${isRepeat ? styles.active : ''}`}
+              </button>
+              <button
+                type="button"
+                className={`${styles.player__btnRepeat} ${styles.btn} ${
+                  isRepeat ? styles.active : ''
+                }`}
                 onClick={() => dispatch(toggleRepeat())}
+                aria-label="Повтор трека"
               >
                 <svg className={styles.player__btnRepeatSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-repeat"></use>
                 </svg>
-              </div>
-              <div
-                className={`${styles.player__btnShuffle} ${styles.btn} ${isShuffle ? styles.active : ''}`}
+              </button>
+              <button
+                type="button"
+                className={`${styles.player__btnShuffle} ${styles.btn} ${
+                  isShuffle ? styles.active : ''
+                }`}
                 onClick={() => dispatch(toggleShuffle())}
+                aria-label="Перемешать треки"
               >
                 <svg className={styles.player__btnShuffleSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-shuffle"></use>
                 </svg>
-              </div>
+              </button>
             </div>
 
             <div className={styles.player__trackPlay}>
@@ -157,6 +175,7 @@ export default function Bar() {
                   step="0.01"
                   value={volume}
                   onChange={handleVolumeChange}
+                  aria-label="Громкость"
                 />
               </div>
             </div>

@@ -1,17 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-
-export interface Track {
-  _id: number;
-  name: string;
-  author: string;
-  album: string;
-  duration_in_seconds?: number;
-  track_file?: string;
-  release_date?: string;
-  genre?: string[];
-  logo?: string | null;
-  stared_user?: number[];
-}
+import type { Track } from '@/types';
 
 interface PlayerState {
   currentTrack: Track | null;
@@ -87,6 +75,7 @@ export const playerSlice = createSlice({
       state.currentTrack = action.payload;
       state.isPlaying = true;
       state.currentTime = 0;
+      state.duration = 0;
     },
     togglePlay: (state) => {
       if (state.currentTrack) {
@@ -128,6 +117,7 @@ export const playerSlice = createSlice({
           state.currentTrack = nextTrack;
           state.isPlaying = true;
           state.currentTime = 0;
+          state.duration = 0;
         }
       }
     },
@@ -142,6 +132,7 @@ export const playerSlice = createSlice({
           state.currentTrack = prevTrack;
           state.isPlaying = true;
           state.currentTime = 0;
+          state.duration = 0;
         }
       }
     },

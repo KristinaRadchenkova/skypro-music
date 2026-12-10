@@ -4,12 +4,10 @@ import Sidebar from '../components/Sidebar/Sidebar';
 import Bar from '../components/Bar/Bar';
 import Head from 'next/head';
 import styles from '@/styles/Home.module.css';
-import { Provider } from 'react-redux';
-import { store } from '@/store/store';
 
 export default function Home() {
   return (
-    <Provider store={store}>
+    <>
       <Head>
         <title>SkyPro Music</title>
         <meta name="description" content="Музыкальный пленэр" />
@@ -25,6 +23,6 @@ export default function Home() {
           <Bar />
         </div>
       </div>
-    </Provider>
+    </>
   );
 }

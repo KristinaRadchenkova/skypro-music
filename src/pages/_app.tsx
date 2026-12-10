@@ -2,13 +2,16 @@ import '@/styles/globals.css';
 import type { AppProps } from 'next/app';
 import { Provider, useDispatch } from 'react-redux';
 import { store } from '@/store/store';
+import type { AppDispatch } from '@/store/store';
 import AudioPlayer from '@/components/AudioPlayer/AudioPlayer';
 import { data } from '@/components/Centerblock/data';
 import { setTracks } from '@/store/playerSlice';
 import { useEffect } from 'react';
 
-function AppWrapper({ Component, pageProps }: AppProps) {
-  const dispatch = useDispatch();
+type AppContentProps = Pick<AppProps, 'Component' | 'pageProps'>;
+
+function AppContent({ Component, pageProps }: AppContentProps) {
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
     dispatch(setTracks(data));
@@ -25,7 +28,7 @@ function AppWrapper({ Component, pageProps }: AppProps) {
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <Provider store={store}>
-      <AppWrapper Component={Component} pageProps={pageProps} />
+      <AppContent Component={Component} pageProps={pageProps} />
     </Provider>
   );
 }
