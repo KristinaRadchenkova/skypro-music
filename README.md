@@ -1,36 +1,424 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkyPro Music
 
-## Getting Started
+Учебное SPA-приложение музыкального сервиса: список треков, встроенный плеер с прогрессом, громкостью, повтором и перемешиванием, фильтры по исполнителю, году выпуска и жанру, страницы входа и регистрации.
 
-First, run the development server:
+Проект сделан на **Next.js (pages router)** с управлением состоянием на **Redux Toolkit**. Данные треков на текущем этапе берутся из локального мока, обращения к API ещё не подключены.
+
+![Главная страница](docs/screenshot.png)
+
+---
+
+## Содержание
+
+- [Возможности](#возможности)
+- [Технологии](#технологии)
+- [Требования](#требования)
+- [Установка и запуск](#установка-и-запуск)
+- [Скрипты](#скрипты)
+- [Маршруты](#маршруты)
+- [Структура проекта](#структура-проекта)
+- [Архитектура](#архитектура)
+  - [Точка входа и провайдеры](#точка-входа-и-провайдеры)
+  - [Хранилище состояния](#хранилище-состояния)
+  - [Воспроизведение звука](#воспроизведение-звука)
+  - [Компоненты интерфейса](#компоненты-интерфейса)
+- [Модель данных](#модель-данных)
+- [Стили и оформление](#стили-и-оформление)
+- [Соответствие требованиям этапа](#соответствие-требованиям-этапа)
+- [Известные ограничения](#известные-ограничения)
+- [Проверка качества кода](#проверка-качества-кода)
+- [Репозиторий и ветки](#репозиторий-и-ветки)
+- [Планы развития](#планы-развития)
+
+---
+
+## Возможности
+
+**Плеер**
+
+- выбор трека кликом по строке плейлиста;
+- воспроизведение, пауза и повторное включение того же трека кликом по активной строке;
+- кнопки «предыдущий» / «следующий» с циклическим переходом по списку;
+- режим перемешивания (случайный трек, отличный от текущего);
+- режим повтора трека по окончании воспроизведения;
+- перетаскиваемый прогресс-бар с фиолетовой заливкой, перемотка по клику;
+- регулировка громкости (0…1) с сохранением значения в хранилище;
+- отображение названия трека, исполнителя и текущего состояния в нижней панели;
+- активная строка в списке подсвечивается, во время проигрывания вместо иконки ноты пульсирует точка.
+
+**Список треков**
+
+- табличный вид: трек, исполнитель, альбом, длительность;
+- поиск по названию, исполнителю и альбому;
+- пустое состояние «Треки не найдены. Измените запрос или фильтр.»;
+- длительность выводится в формате `мм:сс`.
+
+**Фильтры**
+
+- три категории: исполнитель, год выпуска, жанр;
+- выпадающие списки собираются из данных: уникальные авторы, уникальные годы (по убыванию), уникальные жанры;
+- одновременно открыт только один список, повторный клик по активной категории закрывает его;
+- активная кнопка и выбранный пункт выделяются цветом.
+
+**Прочее**
+
+- меню в левом столбце раскрывается и скрывается по иконке-бургеру;
+- страницы `/signin` и `/signup` с формами и ссылками перехода;
+- шрифт Montserrat, тёмная тема, вёрстка по макету Figma.
+
+---
+
+## Технологии
+
+| Слой             | Технология                       | Версия  |
+| ---------------- | -------------------------------- | ------- |
+| Фреймворк        | Next.js (pages router)           | 16.2.4  |
+| UI               | React / React DOM                | 19.2.4  |
+| Состояние        | Redux Toolkit                    | 2.12.0  |
+| Связка с React   | react-redux                      | 9.3.0   |
+| Язык             | TypeScript (strict)              | 5.x     |
+| Классы           | classnames                       | 2.5.1   |
+| Стили            | CSS Modules + глобальный CSS     | —       |
+| Линт и формат    | ESLint 9 (flat config), Prettier | 9.x / 3.x |
+
+Сборщик — Turbopack (встроен в Next 16, включён по умолчанию).
+
+---
+
+## Требования
+
+- **Node.js ≥ 20.9** (ограничение Next.js 16; проект проверен на Node 26).
+- npm (или pnpm/yarn — команды аналогичны).
+- Современный браузер с поддержкой `<audio>` и CSS Modules.
+
+---
+
+## Установка и запуск
 
 ```bash
+git clone https://github.com/KristinaRadchenkova/skypro-music.git
+cd skypro-music
+git checkout TypeScript
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение откроется на [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Переменные окружения не нужны: данные треков локальные, внешние запросы к API не выполняются (аудиофайлы отдаются по прямым ссылкам из мока).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Если `npm install` падает
 
-## Learn More
+В `package-lock.json` прописаны ссылки на зеркало `registry.npmmirror.com`, а некоторые версии npm (например, npm 12) считают такие tarball'ы внешними и отказываются их тянуть:
 
-To learn more about Next.js, take a look at the following resources:
+```
+npm error code EALLOWREMOTE
+npm error Fetching packages of type "remote" have been disabled
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Лечится явным указанием реестра:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
+```
 
-## Deploy on Vercel
+Предупреждения вида `2 packages had install scripts blocked (sharp, unrs-resolver)` не мешают сборке — эти postinstall-скрипты для курсового проекта не нужны.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Скрипты
+
+| Команда             | Что делает                                                |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | dev-сервер с горячей перезагрузкой (порт 3000)            |
+| `npm run build`     | production-сборка (Turbopack)                             |
+| `npm run start`     | запуск собранного приложения                              |
+| `npm run lint`      | ESLint по всему проекту (`eslint .`)                      |
+| `npm run typecheck` | проверка типов без эмита (`tsc --noEmit`)                 |
+| `npm run format`    | проверка форматирования Prettier (`--check`, без правок)  |
+
+Отформатировать автоматически: `npx prettier --write "src/**/*.{ts,tsx,css}"`.
+
+---
+
+## Маршруты
+
+| Путь       | Файл                 | Описание                                    |
+| ---------- | -------------------- | ------------------------------------------- |
+| `/`        | `src/pages/index.tsx` | главная: навигация, список треков, плеер    |
+| `/signin`  | `src/pages/signin.tsx` | вход: почта, пароль                        |
+| `/signup`  | `src/pages/signup.tsx` | регистрация: почта, пароль, повтор пароля  |
+| `/404`     | встроенная страница Next | отдаётся для несуществующих адресов     |
+
+---
+
+## Структура проекта
+
+```
+skypro-music/
+├── docs/
+│   └── screenshot.png              # скриншот главной для README
+├── public/
+│   └── img/
+│       ├── icon/
+│       │   └── sprite.svg          # SVG-спрайт иконок (play, pause, note, like…)
+│       ├── logo.png                # логотип в навигации
+│       ├── logo_modal.png          # логотип в формах входа/регистрации
+│       └── playlist01..03.png      # обложки плейлистов в правом столбце
+├── src/
+│   ├── components/
+│   │   ├── AudioPlayer/            # скрытый <audio> и вся работа со звуком
+│   │   ├── Bar/                    # нижняя панель плеера
+│   │   ├── Centerblock/            # поиск, заголовок, фильтр, таблица треков
+│   │   │   └── data.ts             # мок-данные треков (10 записей)
+│   │   ├── Filter/                 # кнопки фильтров и выпадающие списки
+│   │   ├── Nav/                    # логотип, бургер, меню
+│   │   ├── PlaylistItem/           # строка плейлиста
+│   │   └── Sidebar/                # имя пользователя, выход, обложки плейлистов
+│   ├── pages/
+│   │   ├── _app.tsx                # Provider, загрузка мока в стор, <AudioPlayer/>
+│   │   ├── _document.tsx           # lang="ru", шрифт Montserrat, favicon
+│   │   ├── index.tsx               # главная страница
+│   │   ├── signin.tsx              # страница входа
+│   │   └── signup.tsx              # страница регистрации
+│   ├── store/
+│   │   ├── store.ts                # configureStore, типы RootState и AppDispatch
+│   │   └── playerSlice.ts          # срез состояния плеера и все экшены
+│   ├── styles/
+│   │   ├── globals.css             # сброс стилей, базовые правила, body
+│   │   ├── Home.module.css         # обёртка и сетка главной
+│   │   ├── signin.module.css       # стили страницы входа
+│   │   └── signup.module.css       # стили страницы регистрации
+│   └── types/
+│       └── index.ts                # Track, FilterType, FilterValue
+├── eslint.config.mjs               # flat-конфиг ESLint + Prettier
+├── next.config.ts                  # remotePatterns для /media, turbopack.root
+├── postcss.config.mjs              # PostCSS (плагин Tailwind установлен, но не используется)
+├── .prettierrc                     # одиночные кавычки, 80 символов, endOfLine: auto
+└── tsconfig.json                   # strict, алиас @/* → src/*
+```
+
+---
+
+## Архитектура
+
+### Точка входа и провайдеры
+
+`src/pages/_app.tsx` — единственное место, где создаётся Redux-провайдер:
+
+```tsx
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    <Provider store={store}>
+      <AppContent Component={Component} pageProps={pageProps} />
+    </Provider>
+  );
+}
+```
+
+Внутри `AppContent`:
+
+1. один раз при монтировании выполняется `dispatch(setTracks(data))` — мок попадает в стор, оттуда его читают «следующий/предыдущий» и перемешивание;
+2. рендерятся `<AudioPlayer />` (скрытый `<audio>`, живёт на всех страницах) и сама страница.
+
+Обёртка типизирована как `Pick<AppProps, 'Component' | 'pageProps'>`, потому что `router` внутрь не передаётся.
+
+`src/pages/_document.tsx` задаёт `lang="ru"`, favicon `/img/logo.png` и подключение Google Fonts (Montserrat 400/500/600) с `preconnect` — без этого браузер подставлял системный шрифт.
+
+### Хранилище состояния
+
+`src/store/store.ts` — один редьюсер `player`:
+
+```ts
+export const store = configureStore({ reducer: { player: playerReducer } });
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+```
+
+`src/store/playerSlice.ts` — срез `player`:
+
+| Поле           | Тип             | Смысл                                      |
+| -------------- | --------------- | ------------------------------------------ |
+| `currentTrack` | `Track \| null` | выбранный трек                             |
+| `isPlaying`    | `boolean`       | играет / на паузе                          |
+| `currentTime`  | `number`        | позиция в секундах (из `timeupdate`)       |
+| `duration`     | `number`        | длительность из метаданных, сбрасывается при смене трека |
+| `volume`       | `number`        | громкость 0…1, по умолчанию `0.5`          |
+| `isRepeat`     | `boolean`       | повтор текущего трека                      |
+| `isShuffle`    | `boolean`       | случайный порядок                          |
+| `tracks`       | `Track[]`       | список для навигации (из мока)             |
+
+Экшены: `setTracks`, `playTrack`, `togglePlay`, `pauseTrack`, `resumeTrack`, `setProgress`, `setDuration`, `setVolume`, `seekTo`, `toggleRepeat`, `toggleShuffle`, `playNext`, `playPrev`.
+
+Логика `playNext` / `playPrev`: при включённом `isShuffle` берётся случайный трек, отличный от текущего; иначе индекс сдвигается по кругу (`(i ± 1 + length) % length`). Все три экшена смены трека сбрасывают `currentTime` и `duration`, чтобы прогресс-бар не показывал проценты предыдущего трека.
+
+### Воспроизведение звука
+
+`src/components/AudioPlayer/AudioPlayer.tsx` — единственный компонент, который работает с DOM-элементом `<audio>`:
+
+| Эффект / обработчик  | Что делает                                                        |
+| -------------------- | ----------------------------------------------------------------- |
+| `useEffect [currentTrack]` | подставляет `currentTrack.track_file` в `audio.src` и вызывает `load()`; при `null` очищает источник |
+| `useEffect [isPlaying, currentTrack]` | `play()` / `pause()`; ошибка автозапуска ловится и пишется в консоль |
+| `useEffect [volume]` | применяет громкость                                      |
+| `onTimeUpdate`       | `dispatch(setProgress(audio.currentTime))`                        |
+| `onLoadedMetadata`   | `dispatch(setDuration(audio.duration))`                           |
+| `onEnded`            | при `isRepeat` перезапускает трек с нуля, иначе `dispatch(playNext())` |
+
+Звук начинает играть только после действия пользователя (клик по треку или по кнопке Play) — это требование политики автозапуска браузеров.
+
+`src/components/Bar/Bar.tsx` — панель управления:
+
+- всегда отрисована, даже когда трек не выбран (в этом случае кнопки `prev` / `play` / `next` получают `disabled`, а в блоке трека выводятся «Не выбрано» и «—»);
+- прогресс-бар — `<input type="range" min="0" max="100">`; заливка задаётся `linear-gradient` по проценту `currentTime / duration`;
+- при перемотке значение пересчитывается в секунды, пишется в стор (`seekTo`) и в `audio.currentTime`;
+- громкость — второй `range` со шагом `0.01`;
+- кнопки повтора и перемешивания получают класс `active` при включённом режиме и подсвечиваются фиолетовым.
+
+### Компоненты интерфейса
+
+| Компонент      | Ответственность                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| `Nav`          | логотип, иконка-бургер, меню «Главное / Мой плейлист / Войти»; меню открыто по умолчанию, бургер переключает его на любой ширине окна, состояние отражено в `aria-expanded` |
+| `Centerblock`  | состояние поиска и фильтра, вычисление отфильтрованного списка через `useMemo`, заголовки колонок, рендер строк и пустого состояния |
+| `Filter`       | кнопки категорий, сбор уникальных значений, выпадающий список (ровно один открыт)                 |
+| `PlaylistItem` | строка трека: клик по активной строке ставит паузу, по другой — включает трек; иконка/пульсирующая точка; время `мм:сс` |
+| `Sidebar`      | имя пользователя `Sergey.Ivanov`, кнопка выхода, три обложки плейлистов                           |
+
+Активные классы кнопок фильтра собираются через `classnames` с объектом условий:
+
+```tsx
+className={classNames(styles.filter__button, {
+  [styles.active]: activeFilter === nameFilter,
+})}
+```
+
+`src/components/Header/` содержит старый неиспользуемый компонент (см. «Известные ограничения») — он не импортируется ни одной страницей.
+
+---
+
+## Модель данных
+
+Единый тип трека — `src/types/index.ts`, его импортируют все компоненты и срез (раньше тип дублировался в трёх местах):
+
+```ts
+export interface Track {
+  _id: number;
+  name: string;
+  author: string;
+  album: string;
+  duration_in_seconds: number;
+  release_date: string;
+  genre: string[];
+  logo: string | null;
+  track_file: string;
+  stared_user: number[];
+}
+
+export type FilterType = 'author' | 'year' | 'genre';
+export type FilterValue = string | number;
+```
+
+| Поле                  | Назначение                                            |
+| --------------------- | ----------------------------------------------------- |
+| `_id`                 | идентификатор, ключ списка и признак активного трека  |
+| `name` / `author`     | название и исполнитель (в панели плеера местами меняются: сверху название, ниже исполнитель) |
+| `album`               | альбом в третьей колонке                              |
+| `duration_in_seconds` | длительность для вывода в списке                      |
+| `release_date`        | дата ISO, из неё берётся год для фильтра и сортировки |
+| `genre`               | массив жанров, для фильтра разворачивается `flatMap`  |
+| `track_file`          | прямая ссылка на mp3 для `<audio>`                    |
+| `stared_user`         | заготовка под «избранное» (пока не используется)      |
+| `logo`                | обложка трека, в моке всегда `null`                   |
+
+Мок — `src/components/Centerblock/data.ts`: 10 треков с реальными mp3 с учебного сервера Skypro (`webdev-music-003b5b991590.herokuapp.com`). Запросов к API в проекте нет: `grep -rn "fetch(\|axios" src` не даёт совпадений.
+
+**Как подключить API.** Заменить импорт мока в `_app.tsx` на асинхронную загрузку (например, `createAsyncThunk` в `playerSlice`), а `setTracks` вызывать с ответом сервера. Компоненты уже типизированы под форму ответа, менять их не придётся.
+
+---
+
+## Стили и оформление
+
+- Каждый компонент держит свои стили рядом в `*.module.css`; глобальные правила — `src/styles/globals.css` (сброс отступов, `box-sizing`, `font-family`, тёмный фон).
+- Стили страниц входа и регистрации лежат в `src/styles/signin.module.css` и `signup.module.css` и импортируются алиасом `@/styles/…`.
+- Шрифт — Montserrat (400/500/600), подключён в `_document.tsx`; в `globals.css` он указан как основной для `body`, ссылок, кнопок и полей ввода.
+- Палитра:
+
+| Цвет                  | Где используется                          |
+| --------------------- | ----------------------------------------- |
+| `#181818`             | фон контейнера и левой навигации          |
+| `#1f1f1f`             | фон выпадающего списка фильтра            |
+| `rgba(28, 28, 28, .95)` | фон нижней панели плеера                |
+| `#b672ff` / `#d9b6ff` | акценты: активные кнопки, прогресс, пульс |
+| `#696969` / `#b3b3b3` | вторичный текст, подписи колонок          |
+| `#ffffff`             | основной текст                            |
+
+- Сетка главной: `flex` без переносов — навигация 244 px, центральный блок растягивается (`flex: 1 1 auto`, `min-width: 0`), сайдбар 418 px; колонки таблицы заданы процентами (42 / 30 / 22 / 6 %), у навигации и сайдбара `flex-shrink: 0`.
+- Нижняя панель зафиксирована (`position: fixed`), поэтому у `main` есть `padding-bottom: 78px`, а прокрутка включена только у списка треков.
+- Точка адаптивности одна: на ширине ≤ 1024 px меню скрыто и раскрывается бургером. Остальная вёрстка рассчитана на десктоп.
+
+---
+
+## Соответствие требованиям этапа
+
+| Требование                                                                 | Статус |
+| -------------------------------------------------------------------------- | ------ |
+| Меню открывается и закрывается при нажатии на иконку                        | ✅ выполнено |
+| Данные треков берутся из моковых данных                                    | ✅ выполнено |
+| Всплывающие списки открываются по клику на категорию                        | ✅ выполнено |
+| Одновременно открыт только один список, при переключении первый скрывается  | ✅ выполнено |
+| Списки строятся из данных треков (уникальные авторы, жанры, годы)           | ✅ выполнено |
+| Логику фильтрации реализовывать не требуется                                | ⚠️ реализована сверх требований (см. ниже) |
+
+---
+
+## Известные ограничения
+
+1. **Фильтрация работает сверх ТЗ.** По заданию этапа требовались только сами списки, но выбор значения в списке и ввод в поиске уже сужают таблицу. Если нужно строго по заданию — достаточно в `Centerblock.tsx` рендерить `data` вместо `filteredTracks`.
+2. **Данные статичны.** API курса не подключён, лайки/дизлайки и авторизация — только вёрстка без обработчиков.
+3. **Нет страниц `/playlist` и `/track`.** Пункт меню «Мой плейлист» ведёт на встроенную 404 Next.
+4. **Список жанров из одного пункта.** Во всех 10 моковых треках `genre: ['Классическая музыка']` — это свойство данных, а не логики.
+5. **Длительности в моке расходятся с файлами.** Например, «Chase» указан как 3:25, а реальный mp3 длится 2:08; список показывает значение из данных, панель плеера — реальное.
+6. **`duration` в момент выбора трека равен нулю** до события `loadedmetadata`, поэтому прогресс-бар заполняется с задержкой на время загрузки mp3.
+7. **Компонент `src/components/Header` не используется** и оставлен от раннего макета; его `.scss` потребовал бы пакет `sass`, если его подключить.
+8. **Tailwind в зависимостях не используется**: `tailwindcss` и `@tailwindcss/postcss` присутствуют, но директив `@tailwind` в CSS нет — кандидаты на удаление.
+9. **Адаптивность неполная**: брейкпоинт реализован только для меню, остальная сетка десктопная (от ~1200 px).
+
+---
+
+## Проверка качества кода
+
+```bash
+npm run typecheck   # tsc --noEmit            → без ошибок
+npm run lint        # eslint .                → 0 problems
+npm run format      # prettier --check        → All matched files use Prettier code style
+npm run build       # next build              → ✓ 5/5 страниц (/, /signin, /signup, /404, /_app)
+```
+
+Настройки, на которые опираются проверки:
+
+- `tsconfig.json` — `strict: true`, алиас `@/* → ./src/*`.
+- `eslint.config.mjs` — flat-конфиг: парсер `@typescript-eslint/parser`, плагины `@next/next`, `@typescript-eslint`, `prettier`; правила `prettier/prettier`, `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-unused-vars`; `.next` и `next-env.d.ts` исключены из линта.
+- `.prettierrc` — одиночные кавычки, `printWidth: 80`, `trailingComma: all`, `endOfLine: auto` (чтобы не ловить `Delete ␍` на Windows с `core.autocrlf=true`).
+
+---
+
+## Репозиторий и ветки
+
+- Репозиторий: <https://github.com/KristinaRadchenkova/skypro-music>
+- Рабочая ветка этапа: `TypeScript`
+- Pull request: <https://github.com/KristinaRadchenkova/skypro-music/pull/3>
+- Базовые ветки: `main`, `Next_js`, `next2`
+
+Коммиты подписаны автором проекта; стиль сообщений — по сути изменения («Исправлены ошибки сборки, типизации и плеера»).
+
+---
+
+## Планы развития
+
+1. Подключить API курса: загрузка каталога, обработка состояний загрузки и ошибок.
+2. Страницы «Мой плейлист» и «Трек»: подборки, избранное, лайки/дизлайки.
+3. Авторизация: валидация форм входа и регистрации, хранение токена, защищённые маршруты.
+4. Полная адаптивность по макету: планшетный и мобильный брейкпоинты, перестройка сетки.
+5. Удалить неиспользуемые `Header` и Tailwind-зависимости.
+6. Тесты: юнит-тесты среза `playerSlice` и компонентов на Vitest + React Testing Library.
