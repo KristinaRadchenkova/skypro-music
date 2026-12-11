@@ -124,6 +124,17 @@
   stroke: #696969;
 }
 
+.bar__time {
+  display: flex;
+  align-items: center;
+  margin-left: 24px;
+  font-size: 13px;
+  line-height: 24px;
+  color: #b3b3b3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .player__trackPlay {
   display: flex;
   flex-direction: row;

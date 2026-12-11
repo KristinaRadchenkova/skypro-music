@@ -85,7 +85,7 @@ export default function Centerblock() {
             </div>
           ) : (
             filteredTracks.map((track) => (
-              <PlaylistItem key={track._id} track={track} />
+              <PlaylistItem key={track._id} track={track} queue={data} />
             ))
           )}
         </div>
