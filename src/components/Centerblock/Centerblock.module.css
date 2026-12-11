@@ -107,14 +107,15 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
   margin-bottom: 24px;
+  padding-right: 4px;
 }
 
 .content__playlist {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding-bottom: 8px;
 }
 
@@ -136,19 +137,21 @@
 }
 
 .col01 {
-  width: 42%;
+  flex: 42 1 0;
+  padding-left: 16px;
 }
 
 .col02 {
-  width: 30%;
+  flex: 30 1 0;
 }
 
 .col03 {
-  width: 22%;
+  flex: 22 1 0;
 }
 
 .col04 {
-  width: 6%;
+  flex: 0 0 76px;
+  padding-right: 16px;
   text-align: end;
 }
 
