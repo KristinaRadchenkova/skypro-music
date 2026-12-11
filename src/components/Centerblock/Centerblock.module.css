@@ -138,7 +138,9 @@
 
 .col01 {
   flex: 42 1 0;
-  padding-left: 16px;
+  /* 16px отступа строки + 51px обложки + 14px отступа до названия:
+     заголовок «ТРЕК» встаёт ровно над названием трека */
+  padding-left: 81px;
 }
 
 .col02 {
@@ -151,8 +153,7 @@
 
 .col04 {
   flex: 0 0 76px;
-  padding-right: 16px;
-  text-align: end;
+  text-align: center;
 }
 
 .playlist__empty {
