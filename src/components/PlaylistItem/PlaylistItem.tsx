@@ -6,9 +6,10 @@ import type { Track } from '@/types';
 
 interface PlaylistItemProps {
   track: Track;
+  queue: Track[];
 }
 
-export default function PlaylistItem({ track }: PlaylistItemProps) {
+export default function PlaylistItem({ track, queue }: PlaylistItemProps) {
   const dispatch = useDispatch<AppDispatch>();
   const { currentTrack, isPlaying } = useSelector(
     (state: RootState) => state.player,
@@ -21,7 +22,7 @@ export default function PlaylistItem({ track }: PlaylistItemProps) {
     if (isActive) {
       dispatch(togglePlay());
     } else {
-      dispatch(playTrack(track));
+      dispatch(playTrack({ track, queue }));
     }
   };
 

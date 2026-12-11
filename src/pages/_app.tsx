@@ -5,7 +5,7 @@ import { store } from '@/store/store';
 import type { AppDispatch } from '@/store/store';
 import AudioPlayer from '@/components/AudioPlayer/AudioPlayer';
 import { data } from '@/components/Centerblock/data';
-import { setTracks } from '@/store/playerSlice';
+import { setQueue } from '@/store/playerSlice';
 import { useEffect } from 'react';
 
 type AppContentProps = Pick<AppProps, 'Component' | 'pageProps'>;
@@ -14,7 +14,7 @@ function AppContent({ Component, pageProps }: AppContentProps) {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    dispatch(setTracks(data));
+    dispatch(setQueue(data));
   }, [dispatch]);
 
   return (

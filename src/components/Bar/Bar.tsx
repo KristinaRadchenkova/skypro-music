@@ -38,6 +38,13 @@ export default function Bar() {
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const hasTrack = currentTrack !== null;
 
+  const formatTime = (seconds: number) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
   return (
     <div className={styles.bar}>
       <div className={styles.bar__content}>
@@ -156,6 +163,10 @@ export default function Bar() {
                   </svg>
                 </div>
               </div>
+            </div>
+
+            <div className={styles.bar__time}>
+              {formatTime(currentTime)} / {formatTime(duration)}
             </div>
           </div>
           <div className={styles.bar__volumeBlock}>

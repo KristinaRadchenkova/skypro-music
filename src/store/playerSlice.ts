@@ -3,76 +3,87 @@ import type { Track } from '@/types';
 
 interface PlayerState {
   currentTrack: Track | null;
+  queue: Track[];
   isPlaying: boolean;
   currentTime: number;
   duration: number;
   volume: number;
   isRepeat: boolean;
   isShuffle: boolean;
-  tracks: Track[];
+}
+
+export interface PlayTrackPayload {
+  track: Track;
+  queue?: Track[];
 }
 
 const initialState: PlayerState = {
   currentTrack: null,
+  queue: [],
   isPlaying: false,
   currentTime: 0,
   duration: 0,
   volume: 0.5,
   isRepeat: false,
   isShuffle: false,
-  tracks: [],
 };
 
-const getRandomTrack = (tracks: Track[], currentTrack: Track | null) => {
-  const availableTracks = tracks.filter(
+const getRandomTrack = (queue: Track[], currentTrack: Track | null) => {
+  const availableTracks = queue.filter(
     (track) => track._id !== currentTrack?._id,
   );
-  if (availableTracks.length === 0) return tracks[0];
+  if (availableTracks.length === 0) return queue[0];
   const randomIndex = Math.floor(Math.random() * availableTracks.length);
   return availableTracks[randomIndex];
 };
 
 const getNextTrack = (
-  tracks: Track[],
+  queue: Track[],
   currentTrack: Track | null,
   isShuffle: boolean,
 ) => {
-  if (!currentTrack || tracks.length === 0) return null;
+  if (!currentTrack || queue.length === 0) return null;
 
   if (isShuffle) {
-    return getRandomTrack(tracks, currentTrack);
+    return getRandomTrack(queue, currentTrack);
   }
 
-  const currentIndex = tracks.findIndex((t) => t._id === currentTrack._id);
-  const nextIndex = (currentIndex + 1) % tracks.length;
-  return tracks[nextIndex];
+  const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
+  const nextIndex = (currentIndex + 1) % queue.length;
+  return queue[nextIndex];
 };
 
 const getPrevTrack = (
-  tracks: Track[],
+  queue: Track[],
   currentTrack: Track | null,
   isShuffle: boolean,
 ) => {
-  if (!currentTrack || tracks.length === 0) return null;
+  if (!currentTrack || queue.length === 0) return null;
 
   if (isShuffle) {
-    return getRandomTrack(tracks, currentTrack);
+    return getRandomTrack(queue, currentTrack);
   }
 
-  const currentIndex = tracks.findIndex((t) => t._id === currentTrack._id);
-  const prevIndex = (currentIndex - 1 + tracks.length) % tracks.length;
-  return tracks[prevIndex];
+  const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
+  const prevIndex = (currentIndex - 1 + queue.length) % queue.length;
+  return queue[prevIndex];
 };
 
 export const playerSlice = createSlice({
   name: 'player',
   initialState,
   reducers: {
-    setTracks: (state, action: PayloadAction<Track[]>) => {
-      state.tracks = action.payload;
+    setQueue: (state, action: PayloadAction<Track[]>) => {
+      state.queue = action.payload;
     },
-    playTrack: (state, action: PayloadAction<Track>) => {
-      state.currentTrack = action.payload;
+    playTrack: (state, action: PayloadAction<PlayTrackPayload>) => {
+      const { track, queue } = action.payload;
+
+      if (queue && queue.length > 0) {
+        state.queue = queue;
+      }
+
+      state.currentTrack = track;
       state.isPlaying = true;
       state.currentTime = 0;
       state.duration = 0;
@@ -107,9 +118,9 @@ export const playerSlice = createSlice({
       state.isShuffle = !state.isShuffle;
     },
     playNext: (state) => {
-      if (state.currentTrack && state.tracks.length > 0) {
+      if (state.currentTrack && state.queue.length > 0) {
         const nextTrack = getNextTrack(
-          state.tracks,
+          state.queue,
           state.currentTrack,
           state.isShuffle,
         );
@@ -122,9 +133,9 @@ export const playerSlice = createSlice({
       }
     },
     playPrev: (state) => {
-      if (state.currentTrack && state.tracks.length > 0) {
+      if (state.currentTrack && state.queue.length > 0) {
         const prevTrack = getPrevTrack(
-          state.tracks,
+          state.queue,
           state.currentTrack,
           state.isShuffle,
         );
@@ -140,7 +151,7 @@ export const playerSlice = createSlice({
 });
 
 export const {
-  setTracks,
+  setQueue,
   playTrack,
   togglePlay,
   pauseTrack,
