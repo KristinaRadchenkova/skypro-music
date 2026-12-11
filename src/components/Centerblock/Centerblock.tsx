@@ -64,7 +64,7 @@ export default function Centerblock() {
       <div className={styles.centerblock__content}>
         <div className={styles.content__title}>
           <div className={`${styles.playlistTitle__col} ${styles.col01}`}>
-            Трек
+            <span className={styles.col01__text}>Трек</span>
           </div>
           <div className={`${styles.playlistTitle__col} ${styles.col02}`}>
             Исполнитель
