@@ -37,3 +37,22 @@ body {
 input {
   font-family: 'Montserrat', sans-serif;
 }
+
+/* Единый стиль полос прокрутки: список треков, выпадающие фильтры и любые другие
+   скроллящиеся блоки выглядят одинаково — 4px, белый ползунок на сером треке. */
+*::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: rgba(75, 73, 73, 1);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #ffffff;
+}
+
+*::-webkit-scrollbar-corner {
+  background-color: rgba(75, 73, 73, 1);
+}
