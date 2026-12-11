@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import styles from './Nav.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Nav() {
+  const [isMenuOpen, setIsMenuOpen] = useState(true);
+
   return (
     <nav className={styles.main__nav}>
       <div className={styles.nav__logo}>
@@ -10,17 +13,29 @@ export default function Nav() {
           className={styles.logo__image}
           src="/img/logo.png"
           alt="logo"
-          width={250}
-          height={170}
+          width={113}
+          height={17}
           priority
         />
       </div>
-      <div className={styles.nav__burger}>
+
+      <button
+        type="button"
+        className={styles.nav__burger}
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
+        aria-expanded={isMenuOpen}
+      >
         <span className={styles.burger__line}></span>
         <span className={styles.burger__line}></span>
         <span className={styles.burger__line}></span>
-      </div>
-      <div className={styles.nav__menu}>
+      </button>
+
+      <div
+        className={`${styles.nav__menu} ${
+          isMenuOpen ? styles.nav__menu_open : ''
+        }`}
+      >
         <ul className={styles.menu__list}>
           <li className={styles.menu__item}>
             <Link href="/" className={styles.menu__link}>
@@ -28,7 +43,7 @@ export default function Nav() {
             </Link>
           </li>
           <li className={styles.menu__item}>
-            <Link href="#" className={styles.menu__link}>
+            <Link href="/playlist" className={styles.menu__link}>
               Мой плейлист
             </Link>
           </li>

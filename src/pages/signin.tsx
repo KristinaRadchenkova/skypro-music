@@ -1,13 +1,15 @@
-'use client';
-
-import styles from './signin.module.css';
+import styles from '@/styles/signin.module.css';
 import classNames from 'classnames';
 import Link from 'next/link';
+import Head from 'next/head';
 import Image from 'next/image';
 
 export default function Signin() {
   return (
     <>
+      <Head>
+        <title>SkyPro Music — Вход</title>
+      </Head>
       <div className={styles.wrapper}>
         <div className={styles.containerEnter}>
           <div className={styles.modal__block}>
@@ -29,13 +31,15 @@ export default function Signin() {
                 placeholder="Почта"
               />
               <input
-                className={classNames(styles.modal__input)}
+                className={styles.modal__input}
                 type="password"
                 name="password"
                 placeholder="Пароль"
               />
-              <div className={styles.errorContainer}>{/*Блок для ошибок*/}</div>
-              <button className={styles.modal__btnEnter}>Войти</button>
+              <div className={styles.errorContainer}></div>
+              <button type="button" className={styles.modal__btnEnter}>
+                Войти
+              </button>
               <Link href="/signup" className={styles.modal__btnSignup}>
                 Зарегистрироваться
               </Link>

@@ -1,7 +1,11 @@
 .centerblock {
   width: auto;
-  flex-grow: 3;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 20px 40px 20px 111px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .centerblock__search {
@@ -61,6 +65,8 @@
 .centerblock__content {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .filter__title {
@@ -101,14 +107,16 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
   margin-bottom: 24px;
+  padding-right: 4px;
 }
 
 .content__playlist {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-bottom: 8px;
 }
 
 .playlistTitle__col {
@@ -129,18 +137,32 @@
 }
 
 .col01 {
-  width: 447px;
+  flex: 42 1 0;
+  padding-left: 16px;
+}
+
+/* 51px обложки + 14px отступа до названия — «ТРЕК» встаёт над названием трека.
+   Сдвиг задан тексту, а не паддингом колонки: паддинг flex-элемента раздувал
+   ширину первой колонки и смещал «Исполнитель» и «Альбом». */
+.col01__text {
+  margin-left: 65px;
 }
 
 .col02 {
-  width: 321px;
+  flex: 30 1 0;
 }
 
 .col03 {
-  width: 245px;
+  flex: 22 1 0;
 }
 
 .col04 {
-  width: 60px;
-  text-align: end;
+  flex: 0 0 76px;
+  text-align: center;
+}
+
+.playlist__empty {
+  padding: 24px 0;
+  color: #696969;
+  font-size: 16px;
 }

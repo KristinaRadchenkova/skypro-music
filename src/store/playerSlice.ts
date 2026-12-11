@@ -1,20 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-
-export interface Track {
-  _id: number; 
-  name: string;
-  author: string;
-  album: string;
-  duration_in_seconds?: number; 
-  track_file?: string; 
-  release_date?: string;
-  genre?: string[];
-  logo?: string | null;
-  stared_user?: number[];
-}
+import type { Track } from '@/types';
 
 interface PlayerState {
   currentTrack: Track | null;
+  queue: Track[];
   isPlaying: boolean;
   currentTime: number;
   duration: number;
@@ -23,8 +12,14 @@ interface PlayerState {
   isShuffle: boolean;
 }
 
+export interface PlayTrackPayload {
+  track: Track;
+  queue?: Track[];
+}
+
 const initialState: PlayerState = {
   currentTrack: null,
+  queue: [],
   isPlaying: false,
   currentTime: 0,
   duration: 0,
@@ -33,14 +28,65 @@ const initialState: PlayerState = {
   isShuffle: false,
 };
 
+const getRandomTrack = (queue: Track[], currentTrack: Track | null) => {
+  const availableTracks = queue.filter(
+    (track) => track._id !== currentTrack?._id,
+  );
+  if (availableTracks.length === 0) return queue[0];
+  const randomIndex = Math.floor(Math.random() * availableTracks.length);
+  return availableTracks[randomIndex];
+};
+
+const getNextTrack = (
+  queue: Track[],
+  currentTrack: Track | null,
+  isShuffle: boolean,
+) => {
+  if (!currentTrack || queue.length === 0) return null;
+
+  if (isShuffle) {
+    return getRandomTrack(queue, currentTrack);
+  }
+
+  const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
+  const nextIndex = (currentIndex + 1) % queue.length;
+  return queue[nextIndex];
+};
+
+const getPrevTrack = (
+  queue: Track[],
+  currentTrack: Track | null,
+  isShuffle: boolean,
+) => {
+  if (!currentTrack || queue.length === 0) return null;
+
+  if (isShuffle) {
+    return getRandomTrack(queue, currentTrack);
+  }
+
+  const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
+  const prevIndex = (currentIndex - 1 + queue.length) % queue.length;
+  return queue[prevIndex];
+};
+
 export const playerSlice = createSlice({
   name: 'player',
   initialState,
   reducers: {
-    playTrack: (state, action: PayloadAction<Track>) => {
-      state.currentTrack = action.payload;
+    setQueue: (state, action: PayloadAction<Track[]>) => {
+      state.queue = action.payload;
+    },
+    playTrack: (state, action: PayloadAction<PlayTrackPayload>) => {
+      const { track, queue } = action.payload;
+
+      if (queue && queue.length > 0) {
+        state.queue = queue;
+      }
+
+      state.currentTrack = track;
       state.isPlaying = true;
       state.currentTime = 0;
+      state.duration = 0;
     },
     togglePlay: (state) => {
       if (state.currentTrack) {
@@ -72,15 +118,40 @@ export const playerSlice = createSlice({
       state.isShuffle = !state.isShuffle;
     },
     playNext: (state) => {
-      console.log('playNext — заглушка');
+      if (state.currentTrack && state.queue.length > 0) {
+        const nextTrack = getNextTrack(
+          state.queue,
+          state.currentTrack,
+          state.isShuffle,
+        );
+        if (nextTrack) {
+          state.currentTrack = nextTrack;
+          state.isPlaying = true;
+          state.currentTime = 0;
+          state.duration = 0;
+        }
+      }
     },
     playPrev: (state) => {
-      console.log('playPrev — заглушка');
+      if (state.currentTrack && state.queue.length > 0) {
+        const prevTrack = getPrevTrack(
+          state.queue,
+          state.currentTrack,
+          state.isShuffle,
+        );
+        if (prevTrack) {
+          state.currentTrack = prevTrack;
+          state.isPlaying = true;
+          state.currentTime = 0;
+          state.duration = 0;
+        }
+      }
     },
   },
 });
 
 export const {
+  setQueue,
   playTrack,
   togglePlay,
   pauseTrack,

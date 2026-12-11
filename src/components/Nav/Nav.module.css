@@ -1,5 +1,6 @@
 .main__nav {
   width: 244px;
+  flex-shrink: 0;
   background-color: #181818;
   padding: 20px 0 20px 36px;
 }
@@ -19,9 +20,16 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  border: none;
+  background: transparent;
 }
 
 .nav__menu {
+  display: none;
+  visibility: hidden;
+}
+
+.nav__menu.nav__menu_open {
   display: block;
   visibility: visible;
 }

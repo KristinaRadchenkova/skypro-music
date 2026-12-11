@@ -1,68 +1,50 @@
-'use client';
-
 import { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/store/store';
-import { setProgress, setDuration, pauseTrack } from '@/store/playerSlice';
+import { setProgress, setDuration, playNext } from '@/store/playerSlice';
 
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const { currentTrack, isPlaying, volume, currentTime } = useSelector(
-    (state: RootState) => state.player
+  const { currentTrack, isPlaying, volume, isRepeat } = useSelector(
+    (state: RootState) => state.player,
   );
-
-  const prevTrackRef = useRef<string | null>(null);
-  const prevPlayStateRef = useRef<boolean>(false);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const trackSrc = currentTrack?.track_file || '';
-    const isTrackChanged = prevTrackRef.current !== trackSrc;
-    const isPlayStateChanged = prevPlayStateRef.current !== isPlaying;
-
-    prevTrackRef.current = trackSrc;
-    prevPlayStateRef.current = isPlaying;
-
-    if (isTrackChanged && trackSrc) {
+    if (!currentTrack) {
       audio.pause();
-      audio.src = trackSrc;
+      audio.removeAttribute('src');
       audio.load();
-      audio.volume = volume;
-      audio.currentTime = 0;
-      
-      if (isPlaying) {
-        audio.play().catch((err) => console.warn('Play blocked:', err));
-      }
       return;
     }
 
-    if (!isTrackChanged && isPlayStateChanged && trackSrc) {
-      if (isPlaying) {
-        audio.play().catch((err) => {
-          console.warn('Play error:', err);
-          dispatch(pauseTrack());
-        });
-      } else {
-        audio.pause();
-      }
+    if (audio.src !== currentTrack.track_file) {
+      audio.src = currentTrack.track_file;
+      audio.load();
     }
-  }, [currentTrack, isPlaying, volume]);
+  }, [currentTrack]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack) return;
+
+    if (isPlaying) {
+      audio.play().catch((err: unknown) => {
+        console.warn('Не удалось воспроизвести трек:', err);
+      });
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying, currentTrack]);
 
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = volume;
     }
   }, [volume]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (audio && Math.abs(audio.currentTime - currentTime) > 0.5) {
-      audio.currentTime = currentTime;
-    }
-  }, [currentTime]);
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
@@ -77,7 +59,18 @@ export default function AudioPlayer() {
   };
 
   const handleEnded = () => {
-    dispatch(pauseTrack());
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isRepeat) {
+      audio.currentTime = 0;
+      audio.play().catch((err: unknown) => {
+        console.warn('Не удалось повторить трек:', err);
+      });
+      return;
+    }
+
+    dispatch(playNext());
   };
 
   return (
