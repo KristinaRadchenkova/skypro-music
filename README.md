@@ -1,36 +1,189 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkyPro Music
 
-## Getting Started
+Учебное SPA-приложение музыкального сервиса: список треков, встроенный плеер с прогрессом, громкостью, повтором и перемешиванием, фильтры по исполнителю, году выпуска и жанру, страницы входа и регистрации.
 
-First, run the development server:
+Проект сделан на **Next.js (pages router)** с управлением состоянием на **Redux Toolkit**. Данные треков на текущем этапе берутся из локального мока, обращения к API ещё не подключены.
+
+![Главная страница](docs/screenshot.png)
+
+---
+
+## Содержание
+
+- [Возможности](#возможности)
+- [Технологии](#технологии)
+- [Требования](#требования)
+- [Установка и запуск](#установка-и-запуск)
+- [Скрипты](#скрипты)
+- [Маршруты](#маршруты)
+- [Структура проекта](#структура-проекта)
+
+
+---
+
+## Возможности
+
+**Плеер**
+
+- выбор трека кликом по строке плейлиста;
+- воспроизведение, пауза и повторное включение того же трека кликом по активной строке;
+- кнопки «предыдущий» / «следующий» с циклическим переходом по списку;
+- режим перемешивания (случайный трек, отличный от текущего);
+- режим повтора трека по окончании воспроизведения;
+- перетаскиваемый прогресс-бар с фиолетовой заливкой, перемотка по клику;
+- регулировка громкости (0…1) с сохранением значения в хранилище;
+- отображение названия трека, исполнителя и текущего состояния в нижней панели;
+- активная строка в списке подсвечивается, во время проигрывания вместо иконки ноты пульсирует точка.
+
+**Список треков**
+
+- табличный вид: трек, исполнитель, альбом, длительность;
+- поиск по названию, исполнителю и альбому;
+- пустое состояние «Треки не найдены. Измените запрос или фильтр.»;
+- длительность выводится в формате `мм:сс`.
+
+**Фильтры**
+
+- три категории: исполнитель, год выпуска, жанр;
+- выпадающие списки собираются из данных: уникальные авторы, уникальные годы (по убыванию), уникальные жанры;
+- одновременно открыт только один список, повторный клик по активной категории закрывает его;
+- активная кнопка и выбранный пункт выделяются цветом.
+
+**Прочее**
+
+- меню в левом столбце раскрывается и скрывается по иконке-бургеру;
+- страницы `/signin` и `/signup` с формами и ссылками перехода;
+- шрифт Montserrat, тёмная тема, вёрстка по макету Figma.
+
+---
+
+## Технологии
+
+| Слой             | Технология                       | Версия  |
+| ---------------- | -------------------------------- | ------- |
+| Фреймворк        | Next.js (pages router)           | 16.2.4  |
+| UI               | React / React DOM                | 19.2.4  |
+| Состояние        | Redux Toolkit                    | 2.12.0  |
+| Связка с React   | react-redux                      | 9.3.0   |
+| Язык             | TypeScript (strict)              | 5.x     |
+| Классы           | classnames                       | 2.5.1   |
+| Стили            | CSS Modules + глобальный CSS     | —       |
+| Линт и формат    | ESLint 9 (flat config), Prettier | 9.x / 3.x |
+
+Сборщик — Turbopack (встроен в Next 16, включён по умолчанию).
+
+---
+
+## Требования
+
+- **Node.js ≥ 20.9** (ограничение Next.js 16; проект проверен на Node 26).
+- npm (или pnpm/yarn — команды аналогичны).
+- Современный браузер с поддержкой `<audio>` и CSS Modules.
+
+---
+
+## Установка и запуск
 
 ```bash
+git clone https://github.com/KristinaRadchenkova/skypro-music.git
+cd skypro-music
+git checkout TypeScript
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение откроется на [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Переменные окружения не нужны: данные треков локальные, внешние запросы к API не выполняются (аудиофайлы отдаются по прямым ссылкам из мока).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Если `npm install` падает
 
-## Learn More
+В `package-lock.json` прописаны ссылки на зеркало `registry.npmmirror.com`, а некоторые версии npm (например, npm 12) считают такие tarball'ы внешними и отказываются их тянуть:
 
-To learn more about Next.js, take a look at the following resources:
+```
+npm error code EALLOWREMOTE
+npm error Fetching packages of type "remote" have been disabled
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Лечится явным указанием реестра:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
+```
 
-## Deploy on Vercel
+Предупреждения вида `2 packages had install scripts blocked (sharp, unrs-resolver)` не мешают сборке — эти postinstall-скрипты для курсового проекта не нужны.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Скрипты
+
+| Команда             | Что делает                                                |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | dev-сервер с горячей перезагрузкой (порт 3000)            |
+| `npm run build`     | production-сборка (Turbopack)                             |
+| `npm run start`     | запуск собранного приложения                              |
+| `npm run lint`      | ESLint по всему проекту (`eslint .`)                      |
+| `npm run typecheck` | проверка типов без эмита (`tsc --noEmit`)                 |
+| `npm run format`    | проверка форматирования Prettier (`--check`, без правок)  |
+
+Отформатировать автоматически: `npx prettier --write "src/**/*.{ts,tsx,css}"`.
+
+---
+
+## Маршруты
+
+| Путь       | Файл                 | Описание                                    |
+| ---------- | -------------------- | ------------------------------------------- |
+| `/`        | `src/pages/index.tsx` | главная: навигация, список треков, плеер    |
+| `/signin`  | `src/pages/signin.tsx` | вход: почта, пароль                        |
+| `/signup`  | `src/pages/signup.tsx` | регистрация: почта, пароль, повтор пароля  |
+| `/404`     | встроенная страница Next | отдаётся для несуществующих адресов     |
+
+---
+
+## Структура проекта
+
+```
+skypro-music/
+├── docs/
+│   └── screenshot.png              # скриншот главной для README
+├── public/
+│   └── img/
+│       ├── icon/
+│       │   └── sprite.svg          # SVG-спрайт иконок (play, pause, note, like…)
+│       ├── logo.png                # логотип в навигации
+│       ├── logo_modal.png          # логотип в формах входа/регистрации
+│       └── playlist01..03.png      # обложки плейлистов в правом столбце
+├── src/
+│   ├── components/
+│   │   ├── AudioPlayer/            # скрытый <audio> и вся работа со звуком
+│   │   ├── Bar/                    # нижняя панель плеера
+│   │   ├── Centerblock/            # поиск, заголовок, фильтр, таблица треков
+│   │   │   └── data.ts             # мок-данные треков (10 записей)
+│   │   ├── Filter/                 # кнопки фильтров и выпадающие списки
+│   │   ├── Nav/                    # логотип, бургер, меню
+│   │   ├── PlaylistItem/           # строка плейлиста
+│   │   └── Sidebar/                # имя пользователя, выход, обложки плейлистов
+│   ├── pages/
+│   │   ├── _app.tsx                # Provider, загрузка мока в стор, <AudioPlayer/>
+│   │   ├── _document.tsx           # lang="ru", шрифт Montserrat, favicon
+│   │   ├── index.tsx               # главная страница
+│   │   ├── signin.tsx              # страница входа
+│   │   └── signup.tsx              # страница регистрации
+│   ├── store/
+│   │   ├── store.ts                # configureStore, типы RootState и AppDispatch
+│   │   └── playerSlice.ts          # срез состояния плеера и все экшены
+│   ├── styles/
+│   │   ├── globals.css             # сброс стилей, базовые правила, body
+│   │   ├── Home.module.css         # обёртка и сетка главной
+│   │   ├── signin.module.css       # стили страницы входа
+│   │   └── signup.module.css       # стили страницы регистрации
+│   └── types/
+│       └── index.ts                # Track, FilterType, FilterValue
+├── eslint.config.mjs               # flat-конфиг ESLint + Prettier
+├── next.config.ts                  # remotePatterns для /media, turbopack.root
+├── postcss.config.mjs              # PostCSS (плагин Tailwind установлен, но не используется)
+├── .prettierrc                     # одиночные кавычки, 80 символов, endOfLine: auto
+└── tsconfig.json                   # strict, алиас @/* → src/*
+```
+

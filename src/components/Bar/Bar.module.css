@@ -1,9 +1,10 @@
 .bar {
-  position: absolute;
+  position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  background: rgba(28, 28, 28, 0.5);
+  background: rgba(28, 28, 28, 0.95);
+  z-index: 1000;
 }
 
 .bar__content {
@@ -14,7 +15,6 @@
 .bar__playerProgress {
   width: 100%;
   height: 5px;
-  background: #2e2e2e;
 }
 
 .bar__playerBlock {
@@ -52,6 +52,22 @@
   padding: 5px;
   display: flex;
   align-items: center;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+.player__btnPrev:disabled,
+.player__btnPlay:disabled,
+.player__btnNext:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.player__btnPrev:disabled svg,
+.player__btnPlay:disabled svg,
+.player__btnNext:disabled svg {
+  cursor: default;
 }
 
 .player__btnPrev {
@@ -108,6 +124,17 @@
   stroke: #696969;
 }
 
+.bar__time {
+  display: flex;
+  align-items: center;
+  margin-left: 24px;
+  font-size: 13px;
+  line-height: 24px;
+  color: #b3b3b3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .player__trackPlay {
   display: flex;
   flex-direction: row;
@@ -115,6 +142,7 @@
 
 .trackPlay__contain {
   width: auto;
+  max-width: 320px;
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas: 'image author' 'image album';
@@ -145,6 +173,9 @@
 }
 
 .trackPlay__authorLink {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -164,6 +195,10 @@
   font-size: 13px;
   line-height: 24px;
   color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }
 
 .trackPlay__likeDis {
@@ -282,7 +317,7 @@
 
 .progressLine::-webkit-slider-runnable-track {
   height: 5px;
-  background: #2e2e2e;
+  background: transparent;
   border-radius: 5px;
 }
 
@@ -321,10 +356,6 @@
 .player__btnPrevSvg:hover,
 .player__btnNextSvg:hover {
   stroke: #b672ff;
-}
-
-.btn {
-  cursor: pointer;
 }
 
 .btn:hover svg {
