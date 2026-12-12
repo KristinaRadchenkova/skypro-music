@@ -22,3 +22,12 @@
   padding-bottom: 78px;
   overflow: hidden;
 }
+
+.center {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 20px 40px 20px 111px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
