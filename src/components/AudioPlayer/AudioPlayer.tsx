@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import styles from './AudioPlayer.module.css';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/store/store';
 import { setProgress, setDuration, playNext } from '@/store/playerSlice';
@@ -79,7 +80,7 @@ export default function AudioPlayer() {
       onTimeUpdate={handleTimeUpdate}
       onLoadedMetadata={handleLoadedMetadata}
       onEnded={handleEnded}
-      style={{ display: 'none' }}
+      className={styles.audio}
       preload="auto"
     />
   );
