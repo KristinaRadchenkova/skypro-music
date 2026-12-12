@@ -1,11 +1,8 @@
 .centerblock {
-  width: auto;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 20px 40px 20px 111px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .centerblock__search {
@@ -53,116 +50,4 @@
   line-height: 72px;
   letter-spacing: -0.8px;
   margin-bottom: 45px;
-}
-
-.centerblock__filter {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 51px;
-}
-
-.centerblock__content {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.filter__title {
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 24px;
-  margin-right: 15px;
-}
-
-.filter__button {
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 24px;
-  border: 1px solid #ffffff;
-  border-radius: 60px;
-  padding: 6px 20px;
-}
-
-.filter__button:not(:last-child) {
-  margin-right: 10px;
-}
-
-.filter__button:hover {
-  border-color: #d9b6ff;
-  color: #d9b6ff;
-  cursor: pointer;
-}
-
-.filter__button:active {
-  border-color: #ad61ff;
-  color: #ad61ff;
-  cursor: pointer;
-}
-
-.content__title {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 24px;
-  padding-right: 4px;
-}
-
-.content__playlist {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding-bottom: 8px;
-}
-
-.playlistTitle__col {
-  font-style: normal;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: 2px;
-  color: #696969;
-  text-transform: uppercase;
-}
-
-.playlistTitle__svg {
-  width: 12px;
-  height: 12px;
-  fill: transparent;
-  stroke: #696969;
-}
-
-.col01 {
-  flex: 42 1 0;
-  padding-left: 16px;
-}
-
-/* 51px обложки + 14px отступа до названия — «ТРЕК» встаёт над названием трека.
-   Сдвиг задан тексту, а не паддингом колонки: паддинг flex-элемента раздувал
-   ширину первой колонки и смещал «Исполнитель» и «Альбом». */
-.col01__text {
-  margin-left: 65px;
-}
-
-.col02 {
-  flex: 30 1 0;
-}
-
-.col03 {
-  flex: 22 1 0;
-}
-
-.col04 {
-  flex: 0 0 76px;
-  text-align: center;
-}
-
-.playlist__empty {
-  padding: 24px 0;
-  color: #696969;
-  font-size: 16px;
 }
