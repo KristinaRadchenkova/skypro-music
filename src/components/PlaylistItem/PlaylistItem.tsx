@@ -55,7 +55,9 @@ export default function PlaylistItem({ track, queue }: PlaylistItemProps) {
         <svg className={styles.time__like}>
           <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
         </svg>
-        {formatTime(track.duration_in_seconds)}
+        <span className={styles.time__text}>
+          {formatTime(track.duration_in_seconds)}
+        </span>
       </div>
     </div>
   );
