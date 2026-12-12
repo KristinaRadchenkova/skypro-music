@@ -29,6 +29,8 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .bar__volumeBlock {
@@ -138,11 +140,16 @@
 .player__trackPlay {
   display: flex;
   flex-direction: row;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
+/* Поле текущего трека растянуто на всю доступную ширину (было max-width: 320px) */
 .trackPlay__contain {
-  width: auto;
-  max-width: 320px;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas: 'image author' 'image album';
@@ -205,7 +212,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-left: 26%;
+  margin-left: 24px;
+  flex-shrink: 0;
 }
 
 .trackPlay__like,
