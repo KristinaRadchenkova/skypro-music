@@ -2,9 +2,25 @@ import { useState } from 'react';
 import styles from './Nav.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '@/store/store';
+import { clearAuth } from '@/store/authSlice';
+import { clearSession } from '@/api/storage';
 
 export default function Nav() {
   const [isMenuOpen, setIsMenuOpen] = useState(true);
+  const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
+  const isAuthorized = useSelector(
+    (state: RootState) => state.auth.user !== null,
+  );
+
+  const handleLogout = async () => {
+    clearSession();
+    dispatch(clearAuth());
+    await router.push('/signin');
+  };
 
   return (
     <nav className={styles.main__nav}>
@@ -48,9 +64,19 @@ export default function Nav() {
             </Link>
           </li>
           <li className={styles.menu__item}>
-            <Link href="/signin" className={styles.menu__link}>
-              Войти
-            </Link>
+            {isAuthorized ? (
+              <button
+                type="button"
+                className={styles.menu__button}
+                onClick={handleLogout}
+              >
+                Выйти
+              </button>
+            ) : (
+              <Link href="/signin" className={styles.menu__link}>
+                Войти
+              </Link>
+            )}
           </li>
         </ul>
       </div>
