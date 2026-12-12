@@ -29,7 +29,6 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -130,6 +129,8 @@
   display: flex;
   align-items: center;
   margin-left: 24px;
+  /* гарантированный зазор до блока громкости на узких экранах */
+  margin-right: 24px;
   font-size: 13px;
   line-height: 24px;
   color: #b3b3b3;
@@ -140,15 +141,17 @@
 .player__trackPlay {
   display: flex;
   flex-direction: row;
-  flex: 1 1 auto;
   min-width: 0;
 }
 
-/* Поле текущего трека растянуто на всю доступную ширину (было max-width: 320px) */
+/* Фиксированная ширина поля: раньше width: auto схлопывало его до ~124px,
+   и длинные названия обрезались. 360px хватает самому длинному
+   названию (259px текста + 63px обложки с отступом); на узких экранах
+   поле сжимается, текст уходит в многоточие, но ничего не перекрывает. */
 .trackPlay__contain {
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: none;
+  flex: 0 1 360px;
+  width: 360px;
+  max-width: 360px;
   min-width: 0;
   display: grid;
   grid-template-columns: auto 1fr;
