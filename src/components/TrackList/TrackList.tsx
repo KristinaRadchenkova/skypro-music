@@ -44,9 +44,11 @@ export default function TrackList({
           Альбом
         </div>
         <div className={`${styles.playlistTitle__col} ${styles.col04}`}>
-          <svg className={styles.playlistTitle__svg}>
-            <use xlinkHref="/img/icon/sprite.svg#icon-watch"></use>
-          </svg>
+          <span className={styles.col04__icon}>
+            <svg className={styles.playlistTitle__svg}>
+              <use xlinkHref="/img/icon/sprite.svg#icon-watch"></use>
+            </svg>
+          </span>
         </div>
       </div>
       <div className={styles.content__playlist}>

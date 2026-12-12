@@ -58,9 +58,20 @@
   flex: 22 1 0;
 }
 
+/* Шапка повторяет сетку строки: 88px колонки, справа 16px отступа,
+   внутри поле 36px — в нём иконка часов по центру, ровно над длительностями. */
 .col04 {
   flex: 0 0 88px;
-  text-align: center;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 16px;
+}
+
+.col04__icon {
+  width: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .playlist__empty {
