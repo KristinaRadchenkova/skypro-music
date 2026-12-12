@@ -26,19 +26,24 @@ export default function Filter({
 }: FilterProps) {
   const authors = useMemo(() => {
     const uniqueAuthors = [...new Set(tracks.map((track) => track.author))];
-    return uniqueAuthors.filter((author) => author !== '-');
+    return uniqueAuthors
+      .filter((author) => author.trim() !== '' && author !== '-')
+      .sort((a, b) => a.localeCompare(b));
   }, [tracks]);
 
   const years = useMemo(() => {
-    const yearsList = tracks.map((track) =>
-      new Date(track.release_date).getFullYear(),
-    );
+    const yearsList = tracks
+      .map((track) => new Date(track.release_date).getFullYear())
+      .filter((year) => !Number.isNaN(year));
+
     return [...new Set(yearsList)].sort((a, b) => b - a);
   }, [tracks]);
 
   const genres = useMemo(() => {
     const allGenres = tracks.flatMap((track) => track.genre);
-    return [...new Set(allGenres)];
+    return [...new Set(allGenres)]
+      .filter((genre) => genre.trim() !== '')
+      .sort((a, b) => a.localeCompare(b));
   }, [tracks]);
 
   const currentList: FilterValue[] =
