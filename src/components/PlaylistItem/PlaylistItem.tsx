@@ -1,10 +1,7 @@
 import styles from './PlaylistItem.module.css';
-import { memo, useCallback } from 'react';
-import type { MouseEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch, RootState } from '@/store/store';
+import { RootState, AppDispatch } from '@/store/store';
 import { playTrack, togglePlay } from '@/store/playerSlice';
-import { useFavorite } from '@/hooks/useFavorite';
 import type { Track } from '@/types';
 
 interface PlaylistItemProps {
@@ -12,42 +9,28 @@ interface PlaylistItemProps {
   queue: Track[];
 }
 
-function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-}
-
-function PlaylistItem({ track, queue }: PlaylistItemProps) {
+export default function PlaylistItem({ track, queue }: PlaylistItemProps) {
   const dispatch = useDispatch<AppDispatch>();
   const { currentTrack, isPlaying } = useSelector(
     (state: RootState) => state.player,
   );
-  const { isFavorite, isPending, toggle } = useFavorite(track);
 
   const isActive = currentTrack?._id === track._id;
   const isPulsing = isActive && isPlaying;
 
-  const handleClick = useCallback(() => {
+  const handleClick = () => {
     if (isActive) {
       dispatch(togglePlay());
-      return;
+    } else {
+      dispatch(playTrack({ track, queue }));
     }
+  };
 
-    dispatch(playTrack({ track, queue }));
-  }, [dispatch, isActive, track, queue]);
-
-  const handleLike = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation();
-      toggle();
-    },
-    [toggle],
-  );
-
-  const likeLabel = isFavorite
-    ? 'Убрать трек из избранного'
-    : 'Добавить трек в избранное';
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   return (
     <div
@@ -69,21 +52,9 @@ function PlaylistItem({ track, queue }: PlaylistItemProps) {
       <div className={styles.playlist__author}>{track.author}</div>
       <div className={styles.playlist__album}>{track.album}</div>
       <div className={styles.playlist__time}>
-        <button
-          type="button"
-          className={`${styles.time__like} ${
-            isFavorite ? styles.time__like_active : ''
-          }`}
-          onClick={handleLike}
-          aria-pressed={isFavorite}
-          aria-label={likeLabel}
-          title={likeLabel}
-          disabled={isPending}
-        >
-          <svg className={styles.time__likeSvg}>
-            <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
-          </svg>
-        </button>
+        <svg className={styles.time__like}>
+          <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
+        </svg>
         <span className={styles.time__text}>
           {formatTime(track.duration_in_seconds)}
         </span>
@@ -91,5 +62,3 @@ function PlaylistItem({ track, queue }: PlaylistItemProps) {
     </div>
   );
 }
-
-export default memo(PlaylistItem);
