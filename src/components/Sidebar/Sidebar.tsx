@@ -1,11 +1,10 @@
+import { useCallback } from 'react';
 import styles from './Sidebar.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useDispatch, useSelector } from 'react-redux';
-import type { RootState, AppDispatch } from '@/store/store';
-import { clearAuth } from '@/store/authSlice';
-import { clearSession } from '@/api/storage';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/store/store';
+import { useLogout } from '@/hooks/useLogout';
 
 const PLAYLISTS = [
   { id: 2, src: '/img/playlist01.png', alt: 'Плейлист дня' },
@@ -14,15 +13,12 @@ const PLAYLISTS = [
 ];
 
 export default function Sidebar() {
-  const dispatch = useDispatch<AppDispatch>();
-  const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
+  const logout = useLogout();
 
-  const handleLogout = async () => {
-    clearSession();
-    dispatch(clearAuth());
-    await router.push('/signin');
-  };
+  const handleLogout = useCallback(() => {
+    void logout();
+  }, [logout]);
 
   return (
     <div className={styles.main__sidebar}>
