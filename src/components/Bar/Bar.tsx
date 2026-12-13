@@ -1,8 +1,6 @@
 import styles from './Bar.module.css';
-import { useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import type { ChangeEvent } from 'react';
-import type { RootState, AppDispatch } from '@/store/store';
+import { RootState, AppDispatch } from '@/store/store';
 import {
   togglePlay,
   seekTo,
@@ -12,14 +10,6 @@ import {
   toggleRepeat,
   toggleShuffle,
 } from '@/store/playerSlice';
-import { useFavorite } from '@/hooks/useFavorite';
-
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-}
 
 export default function Bar() {
   const dispatch = useDispatch<AppDispatch>();
@@ -32,41 +22,28 @@ export default function Bar() {
     isRepeat,
     isShuffle,
   } = useSelector((state: RootState) => state.player);
-  const {
-    isFavorite,
-    isPending,
-    toggle: toggleLike,
-  } = useFavorite(currentTrack);
 
-  const handleProgressChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      if (duration === 0) return;
+  const handleProgressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (duration === 0) return;
+    const time = (parseFloat(e.target.value) / 100) * duration;
+    dispatch(seekTo(time));
+    const audio = document.querySelector('audio');
+    if (audio) audio.currentTime = time;
+  };
 
-      const time = (parseFloat(event.target.value) / 100) * duration;
-      dispatch(seekTo(time));
-
-      const audio = document.querySelector('audio');
-      if (audio) audio.currentTime = time;
-    },
-    [dispatch, duration],
-  );
-
-  const handleVolumeChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      dispatch(setVolume(parseFloat(event.target.value)));
-    },
-    [dispatch],
-  );
-
-  const handleLike = useCallback(() => {
-    toggleLike();
-  }, [toggleLike]);
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(setVolume(parseFloat(e.target.value)));
+  };
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const hasTrack = currentTrack !== null;
-  const likeLabel = isFavorite
-    ? 'Убрать трек из избранного'
-    : 'Добавить трек в избранное';
+
+  const formatTime = (seconds: number) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   return (
     <div className={styles.bar}>
@@ -173,29 +150,18 @@ export default function Bar() {
               </div>
 
               <div className={styles.trackPlay__likeDis}>
-                <button
-                  type="button"
-                  className={`${styles.trackPlay__like} ${styles.btnIcon} ${
-                    isFavorite ? styles.trackPlay__like_active : ''
-                  }`}
-                  onClick={handleLike}
-                  disabled={!hasTrack || isPending}
-                  aria-pressed={isFavorite}
-                  aria-label={likeLabel}
-                  title={likeLabel}
-                >
+                <div className={`${styles.trackPlay__like} ${styles.btnIcon}`}>
                   <svg className={styles.trackPlay__likeSvg}>
                     <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
                   </svg>
-                </button>
-                <span
+                </div>
+                <div
                   className={`${styles.trackPlay__dislike} ${styles.btnIcon}`}
-                  aria-hidden="true"
                 >
                   <svg className={styles.trackPlay__dislikeSvg}>
                     <use xlinkHref="/img/icon/sprite.svg#icon-dislike"></use>
                   </svg>
-                </span>
+                </div>
               </div>
             </div>
 

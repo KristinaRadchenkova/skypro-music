@@ -5,14 +5,12 @@ interface AuthState {
   user: User | null;
   access: string | null;
   refresh: string | null;
-  isRestored: boolean;
 }
 
 const initialState: AuthState = {
   user: null,
   access: null,
   refresh: null,
-  isRestored: false,
 };
 
 export interface AuthPayload {
@@ -29,13 +27,6 @@ export const authSlice = createSlice({
       state.access = action.payload.tokens.access;
       state.refresh = action.payload.tokens.refresh;
     },
-    updateTokens: (state, action: PayloadAction<TokenPair>) => {
-      state.access = action.payload.access;
-      state.refresh = action.payload.refresh;
-    },
-    markRestored: (state) => {
-      state.isRestored = true;
-    },
     clearAuth: (state) => {
       state.user = null;
       state.access = null;
@@ -44,7 +35,6 @@ export const authSlice = createSlice({
   },
 });
 
-export const { setAuth, updateTokens, markRestored, clearAuth } =
-  authSlice.actions;
+export const { setAuth, clearAuth } = authSlice.actions;
 
 export default authSlice.reducer;

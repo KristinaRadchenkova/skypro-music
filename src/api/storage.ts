@@ -21,13 +21,6 @@ export function saveSession(tokens: TokenPair, user: User): void {
   window.localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-export function saveTokens(access: string, refresh: string): void {
-  if (!isBrowser()) return;
-
-  window.localStorage.setItem(ACCESS_KEY, access);
-  window.localStorage.setItem(REFRESH_KEY, refresh);
-}
-
 export function loadSession(): Session {
   if (!isBrowser()) return { tokens: null, user: null };
 

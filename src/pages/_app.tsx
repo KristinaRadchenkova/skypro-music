@@ -1,53 +1,29 @@
 import '@/styles/globals.css';
 import type { AppProps } from 'next/app';
-import { Provider, useDispatch, useSelector } from 'react-redux';
-import { useEffect } from 'react';
+import { Provider, useDispatch } from 'react-redux';
 import { store } from '@/store/store';
-import type { AppDispatch, RootState } from '@/store/store';
+import type { AppDispatch } from '@/store/store';
 import AudioPlayer from '@/components/AudioPlayer/AudioPlayer';
-import Toast from '@/components/Toast/Toast';
-import { markRestored, setAuth, updateTokens } from '@/store/authSlice';
-import { clearFavorites, loadFavorites } from '@/store/favoritesSlice';
+import { setAuth } from '@/store/authSlice';
 import { loadSession } from '@/api/storage';
-import { setTokensListener } from '@/api/withReAuth';
+import { useEffect } from 'react';
 
 type AppContentProps = Pick<AppProps, 'Component' | 'pageProps'>;
 
 function AppContent({ Component, pageProps }: AppContentProps) {
   const dispatch = useDispatch<AppDispatch>();
-  const user = useSelector((state: RootState) => state.auth.user);
 
   useEffect(() => {
-    const { tokens, user: storedUser } = loadSession();
+    const { tokens, user } = loadSession();
 
-    if (tokens && storedUser) {
-      dispatch(setAuth({ user: storedUser, tokens }));
+    if (tokens && user) {
+      dispatch(setAuth({ user, tokens }));
     }
-
-    dispatch(markRestored());
   }, [dispatch]);
-
-  useEffect(() => {
-    setTokensListener((access, refresh) =>
-      dispatch(updateTokens({ access, refresh })),
-    );
-
-    return () => setTokensListener(null);
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (user) {
-      void dispatch(loadFavorites());
-      return;
-    }
-
-    dispatch(clearFavorites());
-  }, [dispatch, user]);
 
   return (
     <>
       <AudioPlayer />
-      <Toast />
       <Component {...pageProps} />
     </>
   );
