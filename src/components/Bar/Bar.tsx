@@ -188,14 +188,6 @@ export default function Bar() {
                     <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
                   </svg>
                 </button>
-                <span
-                  className={`${styles.trackPlay__dislike} ${styles.btnIcon}`}
-                  aria-hidden="true"
-                >
-                  <svg className={styles.trackPlay__dislikeSvg}>
-                    <use xlinkHref="/img/icon/sprite.svg#icon-dislike"></use>
-                  </svg>
-                </span>
               </div>
             </div>
 
