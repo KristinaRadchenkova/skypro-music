@@ -135,9 +135,60 @@
 }
 
 .time__like {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 14px;
   height: 14px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.time__like:disabled {
+  cursor: progress;
+}
+
+.time__likeSvg {
+  width: 14px;
+  height: 14px;
   fill: transparent;
   stroke: #696969;
+  transition:
+    fill 150ms ease,
+    stroke 150ms ease,
+    transform 150ms ease;
+}
+
+.time__like:hover .time__likeSvg {
+  stroke: #acacac;
+}
+
+.time__like_active .time__likeSvg {
+  fill: #b672ff;
+  stroke: #b672ff;
+  animation: like-pop 320ms ease-out;
+}
+
+@keyframes like-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time__like_active .time__likeSvg {
+    animation: none;
+  }
 }
