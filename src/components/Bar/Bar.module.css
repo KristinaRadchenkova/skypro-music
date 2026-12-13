@@ -219,25 +219,13 @@
   flex-shrink: 0;
 }
 
-.trackPlay__like,
-.trackPlay__dislike {
+.trackPlay__like {
   padding: 5px;
 }
 
 .trackPlay__likeSvg {
   width: 14px;
   height: 12px;
-  fill: transparent;
-  stroke: #696969;
-}
-
-.trackPlay__dislike {
-  margin-left: 28.5px;
-}
-
-.trackPlay__dislikeSvg {
-  width: 14.34px;
-  height: 13px;
   fill: transparent;
   stroke: #696969;
 }
@@ -309,8 +297,7 @@
   cursor: pointer;
 }
 
-.btnIcon:active .trackPlay__likeSvg,
-.btnIcon:active .trackPlay__dislikeSvg {
+.btnIcon:active .trackPlay__likeSvg {
   fill: #696969;
   stroke: #ffffff;
   cursor: pointer;
