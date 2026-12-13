@@ -1,26 +1,25 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import styles from './Nav.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useDispatch, useSelector } from 'react-redux';
-import type { RootState, AppDispatch } from '@/store/store';
-import { clearAuth } from '@/store/authSlice';
-import { clearSession } from '@/api/storage';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/store/store';
+import { useLogout } from '@/hooks/useLogout';
 
 export default function Nav() {
   const [isMenuOpen, setIsMenuOpen] = useState(true);
-  const dispatch = useDispatch<AppDispatch>();
-  const router = useRouter();
   const isAuthorized = useSelector(
     (state: RootState) => state.auth.user !== null,
   );
+  const logout = useLogout();
 
-  const handleLogout = async () => {
-    clearSession();
-    dispatch(clearAuth());
-    await router.push('/signin');
-  };
+  const handleLogout = useCallback(() => {
+    void logout();
+  }, [logout]);
+
+  const handleToggleMenu = useCallback(() => {
+    setIsMenuOpen((isOpen) => !isOpen);
+  }, []);
 
   return (
     <nav className={styles.main__nav}>
@@ -38,7 +37,7 @@ export default function Nav() {
       <button
         type="button"
         className={styles.nav__burger}
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        onClick={handleToggleMenu}
         aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
         aria-expanded={isMenuOpen}
       >
@@ -59,7 +58,7 @@ export default function Nav() {
             </Link>
           </li>
           <li className={styles.menu__item}>
-            <Link href="/playlist" className={styles.menu__link}>
+            <Link href="/favorites" className={styles.menu__link}>
               Мой плейлист
             </Link>
           </li>
