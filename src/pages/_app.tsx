@@ -4,8 +4,8 @@ import { Provider, useDispatch } from 'react-redux';
 import { store } from '@/store/store';
 import type { AppDispatch } from '@/store/store';
 import AudioPlayer from '@/components/AudioPlayer/AudioPlayer';
-import { data } from '@/components/Centerblock/data';
-import { setQueue } from '@/store/playerSlice';
+import { setAuth } from '@/store/authSlice';
+import { loadSession } from '@/api/storage';
 import { useEffect } from 'react';
 
 type AppContentProps = Pick<AppProps, 'Component' | 'pageProps'>;
@@ -14,7 +14,11 @@ function AppContent({ Component, pageProps }: AppContentProps) {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    dispatch(setQueue(data));
+    const { tokens, user } = loadSession();
+
+    if (tokens && user) {
+      dispatch(setAuth({ user, tokens }));
+    }
   }, [dispatch]);
 
   return (
