@@ -224,6 +224,19 @@
   padding: 5px;
 }
 
+.trackPlay__like {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.trackPlay__like:disabled {
+  cursor: default;
+}
+
 .trackPlay__likeSvg {
   width: 14px;
   height: 12px;
@@ -372,4 +385,31 @@
 .btn:hover svg {
   stroke: #b672ff;
   fill: #b672ff;
+}
+
+.trackPlay__like.trackPlay__like_active .trackPlay__likeSvg {
+  fill: #b672ff;
+  stroke: #b672ff;
+  animation: like-pop 320ms ease-out;
+}
+
+@keyframes like-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trackPlay__like.trackPlay__like_active .trackPlay__likeSvg {
+    animation: none;
+  }
 }

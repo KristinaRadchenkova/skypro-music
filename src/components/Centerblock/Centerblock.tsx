@@ -1,7 +1,8 @@
 import styles from './Centerblock.module.css';
 import Filter from '../Filter/Filter';
 import TrackList from '../TrackList/TrackList';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import type { FilterType, FilterValue, Track } from '@/types';
 
 interface CenterblockProps {
@@ -40,10 +41,21 @@ export default function Centerblock({
     });
   }, [tracks, searchTerm, activeFilter, selectedValue]);
 
-  const handleFilterChange = (filter: FilterType | null) => {
+  const handleFilterChange = useCallback((filter: FilterType | null) => {
     setActiveFilter(filter);
     setSelectedValue(null);
-  };
+  }, []);
+
+  const handleSearchChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setSearchTerm(event.target.value);
+    },
+    [],
+  );
+
+  const handleSelectValue = useCallback((value: FilterValue | null) => {
+    setSelectedValue(value);
+  }, []);
 
   return (
     <div className={styles.centerblock}>
@@ -57,7 +69,7 @@ export default function Centerblock({
           placeholder="Поиск"
           name="search"
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
+          onChange={handleSearchChange}
         />
       </div>
       <h2 className={styles.centerblock__h2}>Треки</h2>
@@ -67,7 +79,7 @@ export default function Centerblock({
         activeFilter={activeFilter}
         selectedValue={selectedValue}
         onFilterChange={handleFilterChange}
-        onSelect={setSelectedValue}
+        onSelect={handleSelectValue}
       />
 
       <TrackList
