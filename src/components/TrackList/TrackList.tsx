@@ -17,7 +17,7 @@ export default function TrackList({
   queue,
   isLoading = false,
   error = null,
-  emptyText = 'Треки не найдены. Измените запрос или фильтр.',
+  emptyText = 'Нет подходящих треков',
 }: TrackListProps) {
   if (isLoading) {
     return <Loader />;

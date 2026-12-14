@@ -6,16 +6,11 @@ import type { AppDispatch, RootState } from '@/store/store';
 import { playTrack, togglePlay } from '@/store/playerSlice';
 import { useFavorite } from '@/hooks/useFavorite';
 import type { Track } from '@/types';
+import { formatTime } from '@/utils/formatTime';
 
 interface PlaylistItemProps {
   track: Track;
   queue: Track[];
-}
-
-function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
 function PlaylistItem({ track, queue }: PlaylistItemProps) {
@@ -64,7 +59,9 @@ function PlaylistItem({ track, queue }: PlaylistItemProps) {
             </svg>
           )}
         </div>
-        <div className={styles.playlist__title}>{track.name}</div>
+        <div className={styles.playlist__title} data-testid="track-title">
+          {track.name}
+        </div>
       </div>
       <div className={styles.playlist__author}>{track.author}</div>
       <div className={styles.playlist__album}>{track.album}</div>

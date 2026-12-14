@@ -1,9 +1,13 @@
 import styles from './Centerblock.module.css';
 import Filter from '../Filter/Filter';
+import Sort from '../Sort/Sort';
 import TrackList from '../TrackList/TrackList';
 import { useCallback, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { FilterType, FilterValue, Track } from '@/types';
+import { filterTracks } from '@/utils/filterTracks';
+import { sortTracksByDate } from '@/utils/sortTracksByDate';
+import type { SortOrder } from '@/utils/sortTracksByDate';
 
 interface CenterblockProps {
   tracks: Track[];
@@ -19,27 +23,17 @@ export default function Centerblock({
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterType | null>(null);
   const [selectedValue, setSelectedValue] = useState<FilterValue | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default');
 
   const filteredTracks = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-
-    return tracks.filter((track) => {
-      const matchesSearch =
-        query === '' ||
-        track.name.toLowerCase().includes(query) ||
-        track.author.toLowerCase().includes(query) ||
-        track.album.toLowerCase().includes(query);
-
-      if (!matchesSearch) return false;
-      if (!activeFilter || selectedValue === null) return true;
-
-      if (activeFilter === 'author') return track.author === selectedValue;
-      if (activeFilter === 'year') {
-        return new Date(track.release_date).getFullYear() === selectedValue;
-      }
-      return track.genre.includes(String(selectedValue));
+    const filtered = filterTracks(tracks, {
+      query: searchTerm,
+      filter: activeFilter,
+      value: selectedValue,
     });
-  }, [tracks, searchTerm, activeFilter, selectedValue]);
+
+    return sortTracksByDate(filtered, sortOrder);
+  }, [tracks, searchTerm, activeFilter, selectedValue, sortOrder]);
 
   const handleFilterChange = useCallback((filter: FilterType | null) => {
     setActiveFilter(filter);
@@ -55,6 +49,10 @@ export default function Centerblock({
 
   const handleSelectValue = useCallback((value: FilterValue | null) => {
     setSelectedValue(value);
+  }, []);
+
+  const handleSortChange = useCallback((order: SortOrder) => {
+    setSortOrder(order);
   }, []);
 
   return (
@@ -82,11 +80,14 @@ export default function Centerblock({
         onSelect={handleSelectValue}
       />
 
+      <Sort order={sortOrder} onChange={handleSortChange} />
+
       <TrackList
         tracks={filteredTracks}
         queue={tracks}
         isLoading={isLoading}
         error={error}
+        emptyText="Нет подходящих треков"
       />
     </div>
   );

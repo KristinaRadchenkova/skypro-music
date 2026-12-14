@@ -145,8 +145,14 @@ npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
 | `npm run lint`      | ESLint по всему проекту (`eslint .`)                     |
 | `npm run typecheck` | проверка типов без эмита (`tsc --noEmit`)                |
 | `npm run format`    | проверка форматирования Prettier (`--check`, без правок) |
+| `npm test`          | юнит- и компонентные тесты (Vitest, один прогон)         |
+| `npm run test:watch`| тесты в режиме наблюдения                                |
+| `npm run test:coverage` | тесты с отчётом покрытия (`coverage/`)              |
 
 Отформатировать автоматически: `npx prettier --write "src/**/*.{ts,tsx,css}"`.
+
+Тесты запускаются через Vitest в среде jsdom; конфигурация — `vitest.config.mts`, окружение — `vitest.setup.ts`.
+Чистые функции фильтрации, сортировки и форматирования покрыты на 100% (`coverage.thresholds` в конфиге не даст уронить процент незаметно).
 
 ---
 
