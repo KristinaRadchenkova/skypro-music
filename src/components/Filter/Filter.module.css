@@ -10,6 +10,7 @@
 .filter__label {
   color: #b3b3b3;
   font-size: 14px;
+  min-width: 148px;
 }
 
 .filter__buttons {
@@ -60,6 +61,12 @@
 }
 
 .filter__item {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: 100%;
   cursor: pointer;
   padding: 8px 0;
   transition: opacity 0.2s;

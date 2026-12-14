@@ -5,18 +5,7 @@ import styles from './FavoritesBlock.module.css';
 import TrackList from '../TrackList/TrackList';
 import type { AppDispatch, RootState } from '@/store/store';
 import { loadFavorites } from '@/store/favoritesSlice';
-
-function pluralizeTracks(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-
-  if (mod10 === 1 && mod100 !== 11) return `${count} трек`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return `${count} трека`;
-  }
-
-  return `${count} треков`;
-}
+import { pluralizeTracks } from '@/utils/pluralizeTracks';
 
 export default function FavoritesBlock() {
   const dispatch = useDispatch<AppDispatch>();
