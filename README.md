@@ -38,6 +38,8 @@
 - сортировка по дате релиза: «по умолчанию» (порядок API), «сначала новые», «сначала старые»; треки с пустой датой остаются в конце при любом направлении;
 - состояния загрузки и ошибки: спиннер, сообщение об ошибке, пустое состояние «Нет подходящих треков».
 
+![Каталог: поиск, фильтры и сортировка](docs/screenshot-filters.png)
+
 **Подборки**
 
 - страница подборки `/selection/[id]` с названием из API и её треками в порядке `items`;
@@ -106,7 +108,7 @@
 ```bash
 git clone https://github.com/KristinaRadchenkova/skypro-music.git
 cd skypro-music
-git checkout api-integration
+git checkout main
 npm install
 npm run dev
 ```
@@ -331,7 +333,9 @@ withReAuth((access) => addFavorite(id, access));
 ```
 skypro-music/
 ├── docs/
-│   └── screenshot.png              # скриншот главной для README
+│   ├── screenshot.png              # главная страница
+│   ├── screenshot-favorites.png    # страница избранного
+│   └── screenshot-filters.png      # поиск, фильтры и сортировка
 ├── public/
 │   └── img/
 │       ├── icon/
