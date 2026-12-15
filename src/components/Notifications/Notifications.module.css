@@ -1,0 +1,35 @@
+.container {
+  bottom: 93px;
+  right: 24px;
+  z-index: 60;
+  width: 360px;
+}
+
+.toast {
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px solid #4b4949;
+  border-radius: 10px;
+  background-color: #2e2e2e;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.toast:hover {
+  border-color: #696969;
+}
+
+.progress {
+  background: #b672ff;
+}
+
+@media (max-width: 560px) {
+  .container {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

@@ -63,7 +63,6 @@
   line-height: 24px;
 }
 
-/* «Выйти» — та же типографика, что у ссылок меню, но это кнопка */
 .menu__button {
   padding: 0;
   border: none;

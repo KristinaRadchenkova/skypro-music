@@ -1,0 +1,57 @@
+.block {
+  width: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 92px 0 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: end;
+}
+
+.icon {
+  width: 13px;
+  height: 18px;
+  margin-right: 17px;
+}
+
+.iconSvg {
+  width: 13px;
+  height: 18px;
+  fill: transparent;
+}
+
+.progress {
+  width: 109px;
+  display: flex;
+  align-items: center;
+}
+
+.progressLine {
+  width: 100%;
+  height: 2px;
+  appearance: none;
+  background: #797979;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.progressLine::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #797979;
+  border-radius: 5px;
+}
+
+.progressLine::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #1a1a1a;
+  border: 2px solid white;
+  border-radius: 50%;
+  margin-top: -7px;
+}

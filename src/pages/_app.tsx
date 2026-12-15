@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { store } from '@/store/store';
 import type { AppDispatch, RootState } from '@/store/store';
 import AudioPlayer from '@/components/AudioPlayer/AudioPlayer';
-import Toast from '@/components/Toast/Toast';
+import Notifications from '@/components/Notifications/Notifications';
 import { markRestored, setAuth, updateTokens } from '@/store/authSlice';
 import { clearFavorites, loadFavorites } from '@/store/favoritesSlice';
 import { loadSession } from '@/api/storage';
@@ -47,7 +47,7 @@ function AppContent({ Component, pageProps }: AppContentProps) {
   return (
     <>
       <AudioPlayer />
-      <Toast />
+      <Notifications />
       <Component {...pageProps} />
     </>
   );

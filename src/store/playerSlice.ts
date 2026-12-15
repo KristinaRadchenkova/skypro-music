@@ -10,6 +10,7 @@ interface PlayerState {
   volume: number;
   isRepeat: boolean;
   isShuffle: boolean;
+  seekToken: number;
 }
 
 export interface PlayTrackPayload {
@@ -26,47 +27,38 @@ const initialState: PlayerState = {
   volume: 0.5,
   isRepeat: false,
   isShuffle: false,
+  seekToken: 0,
 };
 
-const getRandomTrack = (queue: Track[], currentTrack: Track | null) => {
-  const availableTracks = queue.filter(
-    (track) => track._id !== currentTrack?._id,
-  );
-  if (availableTracks.length === 0) return queue[0];
-  const randomIndex = Math.floor(Math.random() * availableTracks.length);
-  return availableTracks[randomIndex];
+const pickRandomTrack = (queue: Track[], currentTrack: Track | null): Track => {
+  const candidates = queue.filter((track) => track._id !== currentTrack?._id);
+
+  if (candidates.length === 0) return queue[0];
+
+  return candidates[Math.floor(Math.random() * candidates.length)];
 };
 
-const getNextTrack = (
+const moveInQueue = (
   queue: Track[],
   currentTrack: Track | null,
   isShuffle: boolean,
-) => {
+  step: 1 | -1,
+): Track | null => {
   if (!currentTrack || queue.length === 0) return null;
 
-  if (isShuffle) {
-    return getRandomTrack(queue, currentTrack);
-  }
+  if (isShuffle) return pickRandomTrack(queue, currentTrack);
 
   const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
-  const nextIndex = (currentIndex + 1) % queue.length;
+  const nextIndex = (currentIndex + step + queue.length) % queue.length;
+
   return queue[nextIndex];
 };
 
-const getPrevTrack = (
-  queue: Track[],
-  currentTrack: Track | null,
-  isShuffle: boolean,
-) => {
-  if (!currentTrack || queue.length === 0) return null;
-
-  if (isShuffle) {
-    return getRandomTrack(queue, currentTrack);
-  }
-
-  const currentIndex = queue.findIndex((t) => t._id === currentTrack._id);
-  const prevIndex = (currentIndex - 1 + queue.length) % queue.length;
-  return queue[prevIndex];
+const startTrack = (state: PlayerState, track: Track): void => {
+  state.currentTrack = track;
+  state.isPlaying = true;
+  state.currentTime = 0;
+  state.duration = 0;
 };
 
 export const playerSlice = createSlice({
@@ -83,10 +75,7 @@ export const playerSlice = createSlice({
         state.queue = queue;
       }
 
-      state.currentTrack = track;
-      state.isPlaying = true;
-      state.currentTime = 0;
-      state.duration = 0;
+      startTrack(state, track);
     },
     togglePlay: (state) => {
       if (state.currentTrack) {
@@ -110,6 +99,7 @@ export const playerSlice = createSlice({
     },
     seekTo: (state, action: PayloadAction<number>) => {
       state.currentTime = action.payload;
+      state.seekToken += 1;
     },
     toggleRepeat: (state) => {
       state.isRepeat = !state.isRepeat;
@@ -118,34 +108,24 @@ export const playerSlice = createSlice({
       state.isShuffle = !state.isShuffle;
     },
     playNext: (state) => {
-      if (state.currentTrack && state.queue.length > 0) {
-        const nextTrack = getNextTrack(
-          state.queue,
-          state.currentTrack,
-          state.isShuffle,
-        );
-        if (nextTrack) {
-          state.currentTrack = nextTrack;
-          state.isPlaying = true;
-          state.currentTime = 0;
-          state.duration = 0;
-        }
-      }
+      const nextTrack = moveInQueue(
+        state.queue,
+        state.currentTrack,
+        state.isShuffle,
+        1,
+      );
+
+      if (nextTrack) startTrack(state, nextTrack);
     },
     playPrev: (state) => {
-      if (state.currentTrack && state.queue.length > 0) {
-        const prevTrack = getPrevTrack(
-          state.queue,
-          state.currentTrack,
-          state.isShuffle,
-        );
-        if (prevTrack) {
-          state.currentTrack = prevTrack;
-          state.isPlaying = true;
-          state.currentTime = 0;
-          state.duration = 0;
-        }
-      }
+      const prevTrack = moveInQueue(
+        state.queue,
+        state.currentTrack,
+        state.isShuffle,
+        -1,
+      );
+
+      if (prevTrack) startTrack(state, prevTrack);
     },
   },
 });

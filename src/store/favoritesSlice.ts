@@ -8,12 +8,16 @@ import {
 } from '@/api/favorites';
 import { withReAuth } from '@/api/withReAuth';
 import { clearSession } from '@/api/storage';
+import { notifyError, notifyInfo, notifySuccess } from '@/notifications/toast';
+import { describeError } from '@/utils/describeError';
 import { clearAuth } from './authSlice';
 import type { RootState } from './store';
 
 const NEED_AUTH = 'Войдите в аккаунт, чтобы добавлять треки в избранное.';
 const LOAD_ERROR = 'Не удалось загрузить избранное. Попробуйте позже.';
 const UPDATE_ERROR = 'Не удалось обновить избранное. Попробуйте позже.';
+const ADDED = 'Трек добавлен в избранное';
+const REMOVED = 'Трек удалён из избранного';
 
 export type FavoritesStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -22,7 +26,6 @@ interface FavoritesState {
   tracks: Track[];
   status: FavoritesStatus;
   error: string | null;
-  notice: string | null;
   pendingIds: number[];
 }
 
@@ -31,21 +34,8 @@ const initialState: FavoritesState = {
   tracks: [],
   status: 'idle',
   error: null,
-  notice: null,
   pendingIds: [],
 };
-
-function describeError(error: unknown, fallback: string): string {
-  if (error instanceof ApiError) {
-    return error.message || fallback;
-  }
-
-  if (error instanceof Error) {
-    return error.message || fallback;
-  }
-
-  return fallback;
-}
 
 interface ThunkConfig {
   state: RootState;
@@ -73,7 +63,10 @@ export const toggleFavorite = createAsyncThunk<void, Track, ThunkConfig>(
   async (track, { dispatch, getState, rejectWithValue }) => {
     const { auth } = getState();
 
-    if (!auth.user) return rejectWithValue(NEED_AUTH);
+    if (!auth.user) {
+      notifyInfo(NEED_AUTH);
+      return rejectWithValue(NEED_AUTH);
+    }
 
     const wasFavorite = getState().favorites.ids.includes(track._id);
 
@@ -93,8 +86,13 @@ export const toggleFavorite = createAsyncThunk<void, Track, ThunkConfig>(
         dispatch(clearAuth());
       }
 
-      return rejectWithValue(describeError(error, UPDATE_ERROR));
+      const message = describeError(error, UPDATE_ERROR);
+      notifyError(message);
+
+      return rejectWithValue(message);
     }
+
+    notifySuccess(wasFavorite ? REMOVED : ADDED);
 
     return undefined;
   },
@@ -120,9 +118,6 @@ export const favoritesSlice = createSlice({
 
       state.ids = state.ids.filter((id) => id !== track._id);
       state.tracks = state.tracks.filter((item) => item._id !== track._id);
-    },
-    setNotice: (state, action: PayloadAction<string | null>) => {
-      state.notice = action.payload;
     },
     clearFavorites: () => initialState,
   },
@@ -154,13 +149,11 @@ export const favoritesSlice = createSlice({
         state.pendingIds = state.pendingIds.filter(
           (id) => id !== action.meta.arg._id,
         );
-        state.notice = action.payload ?? UPDATE_ERROR;
       });
   },
 });
 
-export const { setFavorite, setNotice, clearFavorites } =
-  favoritesSlice.actions;
+export const { setFavorite, clearFavorites } = favoritesSlice.actions;
 
 export const selectIsFavorite = (state: RootState, id: number): boolean =>
   state.favorites.ids.includes(id);
