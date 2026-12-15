@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store/store';
 import { useLogout } from '@/hooks/useLogout';
+import SpectrumAnalyser from '../SpectrumAnalyser/SpectrumAnalyser';
 
 export default function Nav() {
   const [isMenuOpen, setIsMenuOpen] = useState(true);
@@ -78,6 +79,10 @@ export default function Nav() {
             )}
           </li>
         </ul>
+      </div>
+
+      <div className={styles.nav__analyser}>
+        <SpectrumAnalyser />
       </div>
     </nav>
   );
