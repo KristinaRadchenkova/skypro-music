@@ -1,0 +1,94 @@
+.controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 27px 0 31px;
+}
+
+.button {
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.button:disabled svg {
+  cursor: default;
+}
+
+.button_prev {
+  margin-right: 23px;
+}
+
+.button_prevIcon {
+  width: 15px;
+  height: 14px;
+  stroke: #d9d9d9;
+}
+
+.button_play {
+  margin-right: 23px;
+}
+
+.button_playIcon {
+  width: 22px;
+  height: 20px;
+  fill: #d9d9d9;
+}
+
+.button_next {
+  margin-right: 28px;
+}
+
+.button_nextIcon {
+  width: 15px;
+  height: 14px;
+  fill: inherit;
+  stroke: #d9d9d9;
+}
+
+.button_toggle {
+  margin-right: 24px;
+}
+
+.button_toggle:last-child {
+  margin-right: 0;
+}
+
+.button_repeatIcon {
+  width: 18px;
+  height: 12px;
+  fill: transparent;
+  stroke: #696969;
+}
+
+.button_shuffleIcon {
+  width: 19px;
+  height: 12px;
+  fill: transparent;
+  stroke: #696969;
+}
+
+.button:hover svg {
+  stroke: #b672ff;
+  fill: #b672ff;
+}
+
+.button_active svg {
+  stroke: #b672ff;
+  fill: #b672ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button_active svg {
+    transition: none;
+  }
+}

@@ -1,15 +1,20 @@
 import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import styles from './AudioPlayer.module.css';
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState, AppDispatch } from '@/store/store';
-import { setProgress, setDuration, playNext } from '@/store/playerSlice';
+import type { AppDispatch, RootState } from '@/store/store';
+import { playNext, setDuration, setProgress } from '@/store/playerSlice';
+import { notifyError } from '@/notifications/toast';
+
+const PLAY_ERROR =
+  'Не удалось воспроизвести трек. Попробуйте выбрать его заново.';
 
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const { currentTrack, isPlaying, volume, isRepeat } = useSelector(
+  const { currentTrack, isPlaying, volume, isRepeat, seekToken } = useSelector(
     (state: RootState) => state.player,
   );
+  const seekTime = useSelector((state: RootState) => state.player.currentTime);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -32,31 +37,40 @@ export default function AudioPlayer() {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
 
-    if (isPlaying) {
-      audio.play().catch((err: unknown) => {
-        console.warn('Не удалось воспроизвести трек:', err);
-      });
-    } else {
+    if (!isPlaying) {
       audio.pause();
+      return;
     }
+
+    void audio.play().catch(() => notifyError(PLAY_ERROR));
   }, [isPlaying, currentTrack]);
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
-    }
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = volume;
   }, [volume]);
 
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || seekToken === 0) return;
+
+    audio.currentTime = seekTime;
+  }, [seekToken, seekTime]);
+
   const handleTimeUpdate = () => {
-    if (audioRef.current) {
-      dispatch(setProgress(audioRef.current.currentTime));
-    }
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    dispatch(setProgress(audio.currentTime));
   };
 
   const handleLoadedMetadata = () => {
-    if (audioRef.current) {
-      dispatch(setDuration(audioRef.current.duration));
-    }
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    dispatch(setDuration(audio.duration));
   };
 
   const handleEnded = () => {
@@ -65,14 +79,14 @@ export default function AudioPlayer() {
 
     if (isRepeat) {
       audio.currentTime = 0;
-      audio.play().catch((err: unknown) => {
-        console.warn('Не удалось повторить трек:', err);
-      });
+      void audio.play().catch(() => notifyError(PLAY_ERROR));
       return;
     }
 
     dispatch(playNext());
   };
+
+  const handleError = () => notifyError(PLAY_ERROR);
 
   return (
     <audio
@@ -80,6 +94,7 @@ export default function AudioPlayer() {
       onTimeUpdate={handleTimeUpdate}
       onLoadedMetadata={handleLoadedMetadata}
       onEnded={handleEnded}
+      onError={handleError}
       className={styles.audio}
       preload="auto"
     />

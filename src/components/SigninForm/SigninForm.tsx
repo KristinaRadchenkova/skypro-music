@@ -1,13 +1,16 @@
-import styles from './SigninForm.module.css';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch } from 'react-redux';
-import Image from 'next/image';
 import Link from 'next/link';
+import AuthForm from '../AuthForm/AuthForm';
+import formStyles from '../AuthForm/AuthForm.module.css';
+import ownStyles from './SigninForm.module.css';
 import { getTokens, login } from '@/api/auth';
 import { saveSession } from '@/api/storage';
 import { setAuth } from '@/store/authSlice';
+import { notifyError } from '@/notifications/toast';
+import { describeError } from '@/utils/describeError';
 import type { AppDispatch } from '@/store/store';
 
 const EMPTY_FIELDS = 'Введите почту и пароль';
@@ -42,68 +45,50 @@ export default function SigninForm() {
       setIsSubmitting(false);
       await router.push('/');
     } catch (requestError: unknown) {
-      setError(
-        requestError instanceof Error ? requestError.message : DEFAULT_ERROR,
-      );
+      const message = describeError(requestError, DEFAULT_ERROR);
+
+      setError(message);
+      notifyError(message);
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.containerEnter}>
-        <div className={styles.modal__block}>
-          <form
-            className={styles.modal__form}
-            onSubmit={handleSubmit}
-            noValidate
-          >
-            <Link href="/">
-              <div className={styles.modal__logo}>
-                <Image
-                  src="/img/logo_modal.png"
-                  alt="logo"
-                  width={140}
-                  height={21}
-                />
-              </div>
-            </Link>
-            <input
-              className={`${styles.modal__input} ${styles.login}`}
-              type="email"
-              name="email"
-              placeholder="Почта"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-            />
-            <input
-              className={styles.modal__input}
-              type="password"
-              name="password"
-              placeholder="Пароль"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-            />
-            {error && (
-              <div className={styles.errorContainer} role="alert">
-                {error}
-              </div>
-            )}
-            <button
-              type="submit"
-              className={styles.modal__btnEnter}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Входим…' : 'Войти'}
-            </button>
-            <Link href="/signup" className={styles.modal__btnSignup}>
-              Зарегистрироваться
-            </Link>
-          </form>
+    <AuthForm
+      onSubmit={handleSubmit}
+      isSubmitting={isSubmitting}
+      submitLabel="Войти"
+      submittingLabel="Входим…"
+      buttonClassName={ownStyles.submit}
+      footer={
+        <Link href="/signup" className={ownStyles.footerLink}>
+          Зарегистрироваться
+        </Link>
+      }
+    >
+      <input
+        className={formStyles.modal__input}
+        type="email"
+        name="email"
+        placeholder="Почта"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        autoComplete="email"
+      />
+      <input
+        className={formStyles.modal__input}
+        type="password"
+        name="password"
+        placeholder="Пароль"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        autoComplete="current-password"
+      />
+      {error && (
+        <div className={formStyles.modal__error} role="alert">
+          {error}
         </div>
-      </div>
-    </div>
+      )}
+    </AuthForm>
   );
 }

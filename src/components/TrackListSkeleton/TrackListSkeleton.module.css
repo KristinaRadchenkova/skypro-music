@@ -1,0 +1,58 @@
+:global(.react-loading-skeleton) {
+  --base-color: #2d2d2d;
+  --highlight-color: #3d3d3d;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.row {
+  composes: playlist__item from '../PlaylistItem/PlaylistItem.module.css';
+  cursor: default;
+}
+
+.row:hover {
+  background-color: transparent;
+}
+
+.track {
+  composes: playlist__track from '../PlaylistItem/PlaylistItem.module.css';
+  padding-right: 24px;
+}
+
+.cover {
+  composes: track__icon_wrapper from '../PlaylistItem/PlaylistItem.module.css';
+  width: 51px;
+  height: 51px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.title {
+  composes: playlist__title from '../PlaylistItem/PlaylistItem.module.css';
+  height: 16px;
+  width: auto;
+  flex: 1 1 auto;
+}
+
+.author {
+  composes: playlist__author from '../PlaylistItem/PlaylistItem.module.css';
+  height: 16px;
+  padding-right: 24px;
+}
+
+.album {
+  composes: playlist__album from '../PlaylistItem/PlaylistItem.module.css';
+  height: 16px;
+  padding-right: 24px;
+}
+
+.time {
+  composes: playlist__time from '../PlaylistItem/PlaylistItem.module.css';
+  height: 16px;
+}
