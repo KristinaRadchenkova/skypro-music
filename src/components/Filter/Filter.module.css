@@ -4,7 +4,6 @@
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  position: relative;
 }
 
 .filter__label {
@@ -16,6 +15,10 @@
 .filter__buttons {
   display: flex;
   gap: 12px;
+}
+
+.filter__group {
+  position: relative;
 }
 
 .filter__button {
@@ -40,6 +43,11 @@
   background-color: rgba(182, 114, 255, 0.1);
 }
 
+.filter__button.applied {
+  border-color: #b672ff;
+  color: #b672ff;
+}
+
 .filter__list {
   color: white;
   display: flex;
@@ -50,12 +58,13 @@
   flex-direction: column;
   width: max-content;
   max-width: 248px;
+  min-width: 100%;
   background: #1f1f1f;
   padding: 20px;
   border-radius: 12px;
   position: absolute;
-  top: 50px;
-  left: 100px;
+  top: calc(100% + 8px);
+  left: 0;
   list-style: none;
   z-index: 100;
 }

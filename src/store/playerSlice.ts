@@ -11,6 +11,7 @@ interface PlayerState {
   isRepeat: boolean;
   isShuffle: boolean;
   seekToken: number;
+  seekTarget: number;
 }
 
 export interface PlayTrackPayload {
@@ -28,6 +29,7 @@ const initialState: PlayerState = {
   isRepeat: false,
   isShuffle: false,
   seekToken: 0,
+  seekTarget: 0,
 };
 
 const pickRandomTrack = (queue: Track[], currentTrack: Track | null): Track => {
@@ -99,6 +101,7 @@ export const playerSlice = createSlice({
     },
     seekTo: (state, action: PayloadAction<number>) => {
       state.currentTime = action.payload;
+      state.seekTarget = action.payload;
       state.seekToken += 1;
     },
     toggleRepeat: (state) => {

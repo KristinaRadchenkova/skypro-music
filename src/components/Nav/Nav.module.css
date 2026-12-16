@@ -1,6 +1,8 @@
 .main__nav {
   width: 244px;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
   background-color: #181818;
   padding: 20px 0 20px 36px;
 }
@@ -45,6 +47,14 @@
   width: 100%;
   height: 1px;
   background-color: #d3d3d3;
+}
+
+.nav__analyser {
+  width: 291px;
+  height: 240px;
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
 }
 
 .menu__list {

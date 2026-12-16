@@ -21,23 +21,34 @@ export default function Centerblock({
   error,
 }: CenterblockProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeFilter, setActiveFilter] = useState<FilterType | null>(null);
+  const [appliedFilter, setAppliedFilter] = useState<FilterType | null>(null);
+  const [openFilter, setOpenFilter] = useState<FilterType | null>(null);
   const [selectedValue, setSelectedValue] = useState<FilterValue | null>(null);
   const [sortOrder, setSortOrder] = useState<SortOrder>('default');
 
   const filteredTracks = useMemo(() => {
     const filtered = filterTracks(tracks, {
       query: searchTerm,
-      filter: activeFilter,
+      filter: appliedFilter,
       value: selectedValue,
     });
 
     return sortTracksByDate(filtered, sortOrder);
-  }, [tracks, searchTerm, activeFilter, selectedValue, sortOrder]);
+  }, [tracks, searchTerm, appliedFilter, selectedValue, sortOrder]);
 
   const handleFilterChange = useCallback((filter: FilterType | null) => {
-    setActiveFilter(filter);
-    setSelectedValue(null);
+    setAppliedFilter(filter);
+    setOpenFilter(filter);
+  }, []);
+
+  const handleSelectValue = useCallback((value: FilterValue | null) => {
+    setSelectedValue(value);
+
+    if (value === null) setAppliedFilter(null);
+  }, []);
+
+  const handleCloseList = useCallback(() => {
+    setOpenFilter(null);
   }, []);
 
   const handleSearchChange = useCallback(
@@ -46,10 +57,6 @@ export default function Centerblock({
     },
     [],
   );
-
-  const handleSelectValue = useCallback((value: FilterValue | null) => {
-    setSelectedValue(value);
-  }, []);
 
   const handleSortChange = useCallback((order: SortOrder) => {
     setSortOrder(order);
@@ -74,9 +81,11 @@ export default function Centerblock({
 
       <Filter
         tracks={tracks}
-        activeFilter={activeFilter}
+        appliedFilter={appliedFilter}
+        openFilter={openFilter}
         selectedValue={selectedValue}
         onFilterChange={handleFilterChange}
+        onCloseList={handleCloseList}
         onSelect={handleSelectValue}
       />
 

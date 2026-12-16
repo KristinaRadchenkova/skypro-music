@@ -35,12 +35,11 @@ export default function Bar() {
   const hasTrack = currentTrack !== null;
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
-  const handleProgressChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
+  const handleSeek = useCallback(
+    (value: number) => {
       if (duration === 0) return;
 
-      const time = (parseFloat(event.target.value) / 100) * duration;
-      dispatch(seekTo(time));
+      dispatch(seekTo((value / 100) * duration));
     },
     [dispatch, duration],
   );
@@ -78,7 +77,7 @@ export default function Bar() {
         <ProgressBar
           percent={progressPercent}
           disabled={!hasTrack}
-          onChange={handleProgressChange}
+          onSeek={handleSeek}
         />
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
