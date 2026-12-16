@@ -46,7 +46,7 @@ function AppContent({ Component, pageProps }: AppContentProps) {
 
   return (
     <>
-      <AudioPlayer />
+      {user && <AudioPlayer />}
       <Notifications />
       <Component {...pageProps} />
     </>

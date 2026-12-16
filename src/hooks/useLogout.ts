@@ -11,15 +11,10 @@ export function useLogout(): () => Promise<void> {
   const router = useRouter();
 
   return useCallback(async () => {
-    const shouldGoHome = router.pathname === '/favorites';
-
     clearSession();
-
-    if (shouldGoHome) await router.push('/');
-
     dispatch(clearAuth());
     dispatch(clearFavorites());
 
-    if (!shouldGoHome) await router.push('/signin');
+    await router.push('/signin');
   }, [dispatch, router]);
 }

@@ -149,15 +149,41 @@ describe('Centerblock', () => {
     ]);
   });
 
-  it('снимает фильтр при повторном клике по выбранному значению', () => {
+  it('снимает фильтр при повторном клике по значению', () => {
     renderCenterblock();
 
     fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
     fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
     expect(visibleTitles()).toEqual(['Hard Metal Intro']);
 
+    fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
     fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
     expect(visibleTitles()).toHaveLength(3);
+  });
+
+  it('закрывает список при выборе значения', () => {
+    renderCenterblock();
+
+    fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
+    expect(screen.getByRole('list')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('сохраняет фильтр, когда список закрыт кликом вне', () => {
+    renderCenterblock();
+
+    fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
+    expect(visibleTitles()).toEqual(['Hard Metal Intro']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
+    fireEvent.pointerDown(document.body);
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(visibleTitles()).toEqual(['Hard Metal Intro']);
   });
 
   it('показывает лоадер во время загрузки', () => {

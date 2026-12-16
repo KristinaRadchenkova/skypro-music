@@ -26,25 +26,29 @@ const tracks = [
 ];
 
 interface RenderOptions {
-  activeFilter?: FilterType | null;
+  appliedFilter?: FilterType | null;
+  openFilter?: FilterType | null;
   selectedValue?: FilterValue | null;
 }
 
 function renderFilter(options: RenderOptions = {}) {
   const onFilterChange = vi.fn();
+  const onCloseList = vi.fn();
   const onSelect = vi.fn();
 
   render(
     <Filter
       tracks={tracks}
-      activeFilter={options.activeFilter ?? null}
+      appliedFilter={options.appliedFilter ?? null}
+      openFilter={options.openFilter ?? null}
       selectedValue={options.selectedValue ?? null}
       onFilterChange={onFilterChange}
+      onCloseList={onCloseList}
       onSelect={onSelect}
     />,
   );
 
-  return { onFilterChange, onSelect };
+  return { onFilterChange, onCloseList, onSelect };
 }
 
 describe('Filter', () => {
@@ -76,7 +80,7 @@ describe('Filter', () => {
   });
 
   it('снимает фильтр повторным кликом', () => {
-    const { onFilterChange } = renderFilter({ activeFilter: 'genre' });
+    const { onFilterChange } = renderFilter({ openFilter: 'genre' });
 
     fireEvent.click(screen.getByRole('button', { name: 'жанру' }));
 
@@ -84,9 +88,10 @@ describe('Filter', () => {
   });
 
   it('показывает уникальные жанры из всех переданных треков', () => {
-    renderFilter({ activeFilter: 'genre' });
+    renderFilter({ openFilter: 'genre' });
 
-    const items = screen.getAllByRole('button').slice(3);
+    const list = screen.getByRole('list');
+    const items = Array.from(list.querySelectorAll('button'));
 
     expect(items.map((item) => item.textContent)).toEqual([
       'Классическая музыка',
@@ -96,17 +101,19 @@ describe('Filter', () => {
   });
 
   it('показывает уникальные годы по убыванию', () => {
-    renderFilter({ activeFilter: 'year' });
+    renderFilter({ openFilter: 'year' });
 
-    const items = screen.getAllByRole('button').slice(3);
+    const list = screen.getByRole('list');
+    const items = Array.from(list.querySelectorAll('button'));
 
     expect(items.map((item) => item.textContent)).toEqual(['2019', '1991']);
   });
 
   it('показывает исполнителей по алфавиту', () => {
-    renderFilter({ activeFilter: 'author' });
+    renderFilter({ openFilter: 'author' });
 
-    const items = screen.getAllByRole('button').slice(3);
+    const list = screen.getByRole('list');
+    const items = Array.from(list.querySelectorAll('button'));
 
     expect(items.map((item) => item.textContent)).toEqual([
       'Metal Blast',
@@ -115,16 +122,24 @@ describe('Filter', () => {
   });
 
   it('вызывает onSelect с выбранным значением', () => {
-    const { onSelect } = renderFilter({ activeFilter: 'genre' });
+    const { onSelect } = renderFilter({ openFilter: 'genre' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
 
     expect(onSelect).toHaveBeenCalledWith('Рок музыка');
   });
 
+  it('закрывает список при выборе значения', () => {
+    const { onCloseList } = renderFilter({ openFilter: 'genre' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Рок музыка' }));
+
+    expect(onCloseList).toHaveBeenCalled();
+  });
+
   it('снимает выбор при повторном клике по выбранному значению', () => {
     const { onSelect } = renderFilter({
-      activeFilter: 'genre',
+      openFilter: 'genre',
       selectedValue: 'Рок музыка',
     });
 
@@ -134,7 +149,7 @@ describe('Filter', () => {
   });
 
   it('помечает выбранное значение через aria-pressed', () => {
-    renderFilter({ activeFilter: 'genre', selectedValue: 'Рок музыка' });
+    renderFilter({ openFilter: 'genre', selectedValue: 'Рок музыка' });
 
     expect(screen.getByRole('button', { name: 'Рок музыка' })).toHaveAttribute(
       'aria-pressed',
@@ -143,5 +158,52 @@ describe('Filter', () => {
     expect(
       screen.getByRole('button', { name: 'Классическая музыка' }),
     ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('закрывает список при клике вне фильтра', () => {
+    const { onCloseList } = renderFilter({ openFilter: 'genre' });
+
+    fireEvent.pointerDown(document.body);
+
+    expect(onCloseList).toHaveBeenCalled();
+  });
+
+  it('не закрывает список при клике внутри фильтра', () => {
+    const { onCloseList } = renderFilter({ openFilter: 'genre' });
+
+    fireEvent.pointerDown(screen.getByText('Искать по:'));
+
+    expect(onCloseList).not.toHaveBeenCalled();
+  });
+
+  it('закрывает список по нажатию Escape', () => {
+    const { onCloseList } = renderFilter({ openFilter: 'genre' });
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(onCloseList).toHaveBeenCalled();
+  });
+
+  it('не подписывается на документ, когда список закрыт', () => {
+    const { onCloseList } = renderFilter();
+
+    fireEvent.pointerDown(document.body);
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(onCloseList).not.toHaveBeenCalled();
+  });
+
+  it('оставляет кнопку подсвеченной, когда фильтр применён, а список закрыт', () => {
+    renderFilter({ appliedFilter: 'genre', openFilter: null });
+
+    expect(screen.getByRole('button', { name: 'жанру' }).className).toMatch(
+      /applied/,
+    );
+  });
+
+  it('показывает только один список одновременно', () => {
+    renderFilter({ openFilter: 'genre' });
+
+    expect(screen.getAllByRole('list')).toHaveLength(1);
   });
 });
